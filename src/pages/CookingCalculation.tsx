@@ -1,7 +1,7 @@
-import {HStack, Input, Select, Text} from "@chakra-ui/react";
 import {useEffect, useMemo, useState} from "react";
 import {ICooking} from "@/interfaces";
 import {getTextCookingDuration} from "@/lib/duration";
+import {Input} from "@/components/ui/Input.tsx";
 
 type CookingCalculationProps = {
   cookingTypeList: string[],
@@ -24,41 +24,36 @@ export const CookingCalculation = ({cookingTypeList, cookingList}: CookingCalcul
 
   return (
     <>
-      <HStack px="2rem">
-        <Text fontSize="sm"
-          w="20%"
-          as="label"
-          htmlFor="cooking-type">Type de viande:</Text>
-        <Select size="sm"
+      <div className="px-8">
+        <label htmlFor="cooking-type"
+          className="w-[20%] inline-block">Type de viande:</label>
+        <select className="bg-white border border-gray-300 rounded py-2 px-3 text-base"
           id="cooking-type"
-          placeholder="Sélectionner type de viande"
           onChange={(event) => {
             setCookingType(event.target.value);
           }}>
+          <option value=""
+          >Sélectionner type de viande</option>
           {cookingTypeList.map((cookingType, index) => (
             <option value={cookingType}
               key={index}>{cookingType}</option>
           ))}
-        </Select>
-      </HStack>
+        </select>
+      </div>
       {(cookingType != "") && (
-        <HStack mt="2rem"
-          mb="2rem"
-          px="2rem">
-          <Text fontSize="sm"
-            w="20%"
-            as="label"
-            htmlFor="weight">Poids de la cuisson:</Text>
-          <Input size="sm"
-            id="weight"
+        <div className="px-8 my-8">
+          <label className="inline-block w-[20%]"
+            htmlFor="weight">Poids de la cuisson:</label>
+          <Input
+            type="number"
             onChange={(event) => {
               const weight = parseFloat(event.target.value.replace(",", "."))
               setCookingWeight(weight);
             }} />
-        </HStack>
+        </div>
       )}
       {(cookingWeight > 0 && cookingDuration > 0) && (
-        <Text px="2rem">{displayCookingDuration}</Text>
+        <span className="px-8">{displayCookingDuration}</span>
       )}
     </>
   );

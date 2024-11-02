@@ -1,19 +1,12 @@
 import './App.css'
-import { Grid, GridItem, Heading } from "@chakra-ui/react";
-import { CalculatorView } from "./pages/CalculatorView.tsx";
+import {CalculatorView} from "./pages/CalculatorView.tsx";
 
 export const App = () => (
   <>
-    <Grid>
-      <GridItem bg='blue.300'
-        p='4'>
-        <Heading size='md'
-          color='white'>Calculateur cuisine</Heading>
-      </GridItem>
-      <GridItem>
-        <CalculatorView />
-      </GridItem>
-    </Grid>
+    <div className="bg-blue-400 py-4 pl-4">
+      <span className="text-white text-xl font-bold">Calculateur cuisine</span>
+    </div>
+    <CalculatorView/>
   </>
 )
 

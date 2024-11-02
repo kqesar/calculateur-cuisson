@@ -1,15 +1,17 @@
 import {ICooking} from "@/interfaces";
-import {Button, Input, Td, Text, Tr} from "@chakra-ui/react";
-import {CheckIcon, DeleteIcon, EditIcon} from "@chakra-ui/icons";
 import {useState} from "react";
 import {getFromLocalStorage, setDataToLocalStorage} from "@/lib/storage.ts";
+import {Button} from "@/components/ui/Button.tsx";
+import {CheckIcon, PencilSquareIcon, TrashIcon} from "@heroicons/react/16/solid";
+import {Input} from "@/components/ui/Input.tsx";
 
 type InformationRowProps = {
   cuisson: ICooking,
   onUpdate(): void
   index: number
+  className?: string
 }
-export const InformationRow = ({cuisson, index,onUpdate}: InformationRowProps) => {
+export const InformationRow = ({cuisson, index,onUpdate, className}: InformationRowProps) => {
   const [editableMode, setEditableMode] = useState(false)
   const [cuissonState, setCuissonState] = useState({
     name: cuisson?.name,
@@ -29,51 +31,49 @@ export const InformationRow = ({cuisson, index,onUpdate}: InformationRowProps) =
     onUpdate()
   }
 
-  return editableMode ? (<Tr>
-    <Td width="30%"><Input type="text"
-      border="1px"
+  const deleteRow = (index: number) => {
+    const cookingList = getFromLocalStorage<ICooking[]>("cuissons") || []
+    cookingList.splice(index, 1)
+    setDataToLocalStorage("cuissons", cookingList)
+    onUpdate()
+  }
+
+  return editableMode ? (<tr className={className}>
+    <td className="w-[30%] py-0.25 pl-1"><Input type="text"
       value={cuissonState.name}
       onChange={(event) => setCuissonState({
         ...cuissonState,
         name: event.target.value
-      })}/> </Td>
-    <Td width="30%"><Input type="text"
-      border="1px"
+      })}/> </td>
+    <td className="w-[30%] py-0.25"><Input type="text"
       value={cuissonState.weight}
       onChange={(event) => setCuissonState(
         {...cuissonState, weight: event.target.value}
-      )}/></Td>
-    <Td width="30%"><Input type="text"
-      border="1px"
+      )}/></td>
+    <td className="w-[30%] py-0.25"><Input type="text"
       value={cuissonState.duration}
       onChange={(event) => setCuissonState(
         {...cuissonState, duration: event.target.value}
-      )}/></Td>
-    <Td>
-      <Button colorScheme='green'
-        size="sm"
-        width="fit-content"
+      )}/></td>
+    <td>
+      <Button className="w-fit px-2.5 py-2.5"
         onClick={updateRow}
-      ><CheckIcon/></Button>
-    </Td>
-  </Tr>) : (
-    <Tr>
-      <Td width="30%">
-        <Text>{cuisson?.name}</Text></Td>
-      <Td width="30%">{cuisson?.weight}</Td>
-      <Td width="30%">{cuisson?.duration}</Td>
-      <Td>
-        <Button colorScheme='green'
-          size="sm"
-          width="fit-content"
+      ><CheckIcon className="size-4 text-white"/></Button>
+    </td>
+  </tr>) : (
+    <tr className={className}>
+      <td className="w-[30%] p-4">{cuisson?.name}</td>
+      <td className="w-[30%] p-4">{cuisson?.weight}</td>
+      <td className="w-[30%] p-4">{cuisson?.duration}</td>
+      <td>
+        <Button className="px-2.5 py-2.5"
           onClick={()=>setEditableMode(!editableMode)}
-        ><EditIcon/></Button>
-        <Button colorScheme='red'
-          size="sm"
-          width="fit-content"
-          marginStart="1rem"
-        ><DeleteIcon/></Button>
-      </Td>
-    </Tr>
+        ><PencilSquareIcon className="size-4 text-white"/></Button>
+        <Button className="ml-4 px-2.5 py-2.5"
+          onClick={() => deleteRow(index)}
+          variant="danger"
+        ><TrashIcon className="size-4 text-white"/></Button>
+      </td>
+    </tr>
   )
 }

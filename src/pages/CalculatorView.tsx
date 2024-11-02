@@ -1,10 +1,10 @@
-import {Button, Heading, HStack, Table, TableContainer, Tbody, Th, Thead, Tr} from "@chakra-ui/react";
 import {CookingCalculation} from "./CookingCalculation.tsx";
 import {useEffect, useState} from "react";
 import {InformationRow} from "@/components/InformationRow.tsx";
 import {TableRowCreationCooking} from "@/components/TableRowCreationCooking.tsx";
 import {getCookingList, getCookingTypeList} from "@/store/useCookingList.ts";
 import {ICooking} from "@/interfaces";
+import {Button} from "@/components/ui/Button.tsx";
 
 
 export const CalculatorView = () => {
@@ -17,58 +17,42 @@ export const CalculatorView = () => {
   }, []);
   return (
     <>
-      <Heading size='md'
-        textAlign="center"
-        mt="2rem"
-        mb="2rem">Calculateur cuisson</Heading>
-      <Heading size="md"
-        px="2rem"
-        mb="2rem">Paramétrage type de viande</Heading>
-      <TableContainer maxWidth="90%"
-        overflowX="hidden"
-        display="flex"
-        marginX="auto">
-        <Table
-          align="center"
-          variant="striped">
-          <Thead>
-            <Tr>
-              <Th textAlign="center">Type de cuisson</Th>
-              <Th textAlign="center">Poids (kg)</Th>
-              <Th textAlign="center">Durée (minutes)</Th>
-              <Th></Th>
-            </Tr>
-          </Thead>
-          <Tbody>
-            {
-              cookingList.map((cuisson, index) => (
-                <InformationRow cuisson={cuisson}
-                  index={index}
-                  onUpdate={()=> {
-                    setCookingList(getCookingList())
-                  }}
-                  key={index}/>
-              ))}
-            {createMode && <TableRowCreationCooking onCancel={() => setCreateMode(false)}
-              onAction={(cuisson: ICooking) => {
-                setCreateMode(false)
-                cookingList.push(cuisson)
-                setCookingTypeList(getCookingTypeList())
-              }}/>}
-          </Tbody>
-        </Table>
-      </TableContainer>
-      <HStack width="90%"
-        justifyContent="center">
-        {!createMode && <Button colorScheme="green"
-          borderTopLeftRadius="0"
-          onClick={() => setCreateMode(true)}
-          borderTopRightRadius="0">Ajout cuisson</Button>}
-      </HStack>
-      <Heading size="md"
-        px="2rem"
-        mt="2rem"
-        mb="2rem">Calcul de la cuisson</Heading>
+      <h1
+        className="text-center my-8 font-bold text-xl">Calculateur cuisson</h1>
+      <h2 className="ml-4 my-8 font-bold text-xl">Paramétrage type de viande</h2>
+      <table className="w-[90%] mx-auto">
+        <thead>
+          <tr>
+            <th className="text-center p-4 uppercase underline">Type de cuisson</th>
+            <th className="text-center p-4 uppercase underline">Poids (kg)</th>
+            <th className="text-center p-4 uppercase underline">Durée (minutes)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            cookingList.map((cuisson, index) => (
+              <InformationRow cuisson={cuisson}
+                className="odd:bg-gray-100"
+                index={index}
+                onUpdate={()=> {
+                  setCookingList(getCookingList())
+                }}
+                key={index}/>
+            ))}
+          {createMode && <TableRowCreationCooking onCancel={() => setCreateMode(false)}
+            onAction={(cuisson: ICooking) => {
+              setCreateMode(false)
+              cookingList.push(cuisson)
+              setCookingTypeList(getCookingTypeList())
+            }}/>}
+        </tbody>
+      </table>
+      <div className="w-[90%] justify-center">
+        {!createMode && <Button className="rounded-t-none mx-auto block"
+          onClick={() => setCreateMode(true)}>Ajout cuisson</Button>}
+      </div>
+      <h3 className="px-8 my-8 font-bold text-lg">Calcul de la cuisson</h3>
       <CookingCalculation cookingList={cookingList}
         cookingTypeList={cookingTypeList}/>
     </>
