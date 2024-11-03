@@ -9,5 +9,3 @@ export const App = () => (
     <CalculatorView/>
   </>
 )
-
-export default App
