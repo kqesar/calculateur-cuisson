@@ -39,18 +39,18 @@ export const InformationRow = ({cuisson, index,onUpdate, className}: Information
   }
 
   return editableMode ? (<tr className={className}>
-    <td className="w-[30%] py-0.25 pl-1"><Input type="text"
+    <td className="w-[25%] py-0.25 pl-1"><Input type="text"
       value={cuissonState.name}
       onChange={(event) => setCuissonState({
         ...cuissonState,
         name: event.target.value
       })}/> </td>
-    <td className="w-[30%] py-0.25"><Input type="text"
+    <td className="w-[25%] py-0.25"><Input type="text"
       value={cuissonState.weight}
       onChange={(event) => setCuissonState(
         {...cuissonState, weight: event.target.value}
       )}/></td>
-    <td className="w-[30%] py-0.25"><Input type="text"
+    <td className="w-[25%] py-0.25"><Input type="text"
       value={cuissonState.duration}
       onChange={(event) => setCuissonState(
         {...cuissonState, duration: event.target.value}
@@ -62,9 +62,9 @@ export const InformationRow = ({cuisson, index,onUpdate, className}: Information
     </td>
   </tr>) : (
     <tr className={className}>
-      <td className="w-[30%] p-4">{cuisson?.name}</td>
-      <td className="w-[30%] p-4">{cuisson?.weight}</td>
-      <td className="w-[30%] p-4">{cuisson?.duration}</td>
+      <td className="w-[25%] p-4">{cuisson?.name}</td>
+      <td className="w-[25%] p-4">{cuisson?.weight}</td>
+      <td className="w-[25%] p-4">{cuisson?.duration}</td>
       <td>
         <Button className="px-2.5 py-2.5"
           onClick={()=>setEditableMode(!editableMode)}

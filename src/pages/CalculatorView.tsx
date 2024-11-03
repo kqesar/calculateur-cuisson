@@ -17,7 +17,7 @@ export const CalculatorView = () => {
     <>
       <h1
         className="text-center my-8 font-bold text-xl">Calculateur cuisson</h1>
-      <h2 className="ml-4 my-8 font-bold text-xl">Paramétrage type de viande</h2>
+      <h2 className="ml-8 my-8 font-bold text-xl">Paramétrage type de viande</h2>
       <table className="w-[90%] mx-auto">
         <thead>
           <tr>
