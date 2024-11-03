@@ -2,13 +2,13 @@ import {MouseEventHandler, ReactNode, useEffect, useState} from "react";
 
 type ButtonProps = {
   className?: string
-  isDisabled?: boolean
+  disabled?: boolean
   children: ReactNode
   onClick?: MouseEventHandler<HTMLButtonElement>
   variant?: 'success' | 'danger' | 'warning'
 }
-//bg-red-600 hover:bg-red-700 text-white
-export const Button = ({children, className, onClick, variant, isDisabled}: ButtonProps) => {
+
+export const Button = ({children, className, onClick, variant, disabled}: ButtonProps) => {
   const [cssVariant, setCssVariant] = useState('');
   useEffect(() => {
     switch (variant) {
@@ -26,7 +26,7 @@ export const Button = ({children, className, onClick, variant, isDisabled}: Butt
     }
   }, [variant]);
   return <button onClick={onClick}
-    disabled={isDisabled}
+    disabled={disabled}
     className={`disabled:cursor-not-allowed disabled:opacity-50 font-bold py-2 px-4 rounded ${cssVariant} ${className}`}>
     {children}
   </button>

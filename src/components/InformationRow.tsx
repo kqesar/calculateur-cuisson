@@ -51,7 +51,7 @@ export const InformationRow = ({cuisson, index,onUpdate, className}: Information
       )}/></td>
     <td>
       <Button className="w-fit px-2.5 py-2.5"
-        isDisabled={!cuissonState.name || !cuissonState.weight || !cuissonState.duration}
+        disabled={!cuissonState.name || !cuissonState.weight || !cuissonState.duration}
         onClick={updateRow}
       ><CheckIcon className="size-4 text-white"/></Button>
       <Button className="w-fit px-2.5 py-2.5 ml-4"
