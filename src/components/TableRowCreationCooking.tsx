@@ -35,6 +35,7 @@ export const TableRowCreationCooking = ({onAction, onCancel}:TableRowCreationCoo
         )}/></td>
       <td>
         <Button className="px-2.5 py-2.5"
+          isDisabled={!cuissonState.name || !cuissonState.weight || !cuissonState.duration}
           onClick={() => {
             const cookingList = getFromLocalStorage<ICooking[]>("cuissons") || []
             const newCuisson: ICooking = {

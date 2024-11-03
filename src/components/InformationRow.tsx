@@ -2,7 +2,7 @@ import {ICooking} from "@/interfaces";
 import {useState} from "react";
 import {getFromLocalStorage, setDataToLocalStorage} from "@/lib/storage.ts";
 import {Button} from "@/components/ui/Button.tsx";
-import {CheckIcon, PencilSquareIcon, TrashIcon} from "@heroicons/react/16/solid";
+import {CheckIcon, PencilSquareIcon, TrashIcon, XMarkIcon} from "@heroicons/react/16/solid";
 import {Input} from "@/components/ui/Input.tsx";
 
 type InformationRowProps = {
@@ -13,18 +13,12 @@ type InformationRowProps = {
 }
 export const InformationRow = ({cuisson, index,onUpdate, className}: InformationRowProps) => {
   const [editableMode, setEditableMode] = useState(false)
-  const [cuissonState, setCuissonState] = useState({
-    name: cuisson?.name,
-    weight: cuisson?.weight.toString(),
-    duration: cuisson?.duration.toString()
-  })
+  const [cuissonState, setCuissonState] = useState({...cuisson})
 
   const updateRow = () => {
     const cookingList = getFromLocalStorage<ICooking[]>("cuissons") || []
     cookingList[index] = {
-      name: cuissonState.name,
-      weight: parseFloat(cuissonState.weight),
-      duration: parseFloat(cuissonState.duration)
+      ...cuissonState
     }
     setDataToLocalStorage("cuissons", cookingList)
     setEditableMode(!editableMode)
@@ -39,26 +33,33 @@ export const InformationRow = ({cuisson, index,onUpdate, className}: Information
   }
 
   return editableMode ? (<tr className={className}>
-    <td className="w-[25%] py-0.25 pl-1"><Input type="text"
+    <td className="w-[25%] py-0.25 pl-1"><Input
       value={cuissonState.name}
       onChange={(event) => setCuissonState({
         ...cuissonState,
         name: event.target.value
       })}/> </td>
-    <td className="w-[25%] py-0.25"><Input type="text"
+    <td className="w-[25%] py-0.25"><Input type="number"
       value={cuissonState.weight}
       onChange={(event) => setCuissonState(
-        {...cuissonState, weight: event.target.value}
+        {...cuissonState, weight: parseFloat(event.target.value)}
       )}/></td>
-    <td className="w-[25%] py-0.25"><Input type="text"
+    <td className="w-[25%] py-0.25"><Input type="number"
       value={cuissonState.duration}
       onChange={(event) => setCuissonState(
-        {...cuissonState, duration: event.target.value}
+        {...cuissonState, duration: parseFloat(event.target.value)}
       )}/></td>
     <td>
       <Button className="w-fit px-2.5 py-2.5"
+        isDisabled={!cuissonState.name || !cuissonState.weight || !cuissonState.duration}
         onClick={updateRow}
       ><CheckIcon className="size-4 text-white"/></Button>
+      <Button className="w-fit px-2.5 py-2.5 ml-4"
+        variant="warning"
+        onClick={() => {
+          setEditableMode(!editableMode)
+          onUpdate()
+        }}><XMarkIcon className="size-4 text-white"/></Button>
     </td>
   </tr>) : (
     <tr className={className}>
