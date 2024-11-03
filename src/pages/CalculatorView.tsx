@@ -31,7 +31,7 @@ export const CalculatorView = () => {
           {
             cookingList.map((cuisson, index) => (
               <InformationRow cuisson={cuisson}
-                className="odd:bg-gray-100"
+                className="odd:bg-gray-100 hover:bg-gray-200"
                 index={index}
                 onUpdate={()=> {
                   setCookingList([...getCookingList()])
