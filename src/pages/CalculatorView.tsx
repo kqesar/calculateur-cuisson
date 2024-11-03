@@ -34,7 +34,6 @@ export const CalculatorView = () => {
                 className="odd:bg-gray-100"
                 index={index}
                 onUpdate={()=> {
-                  console.log("toto",getCookingList())
                   setCookingList([...getCookingList()])
                 }}
                 key={index}/>
