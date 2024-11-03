@@ -2,12 +2,13 @@ import {useEffect, useMemo, useState} from "react";
 import {ICooking} from "@/interfaces";
 import {getTextCookingDuration} from "@/lib/duration";
 import {Input} from "@/components/ui/Input.tsx";
+import {getCookingTypeList} from "@/store/useCookingList.ts";
 
 type CookingCalculationProps = {
-  cookingTypeList: string[],
   cookingList: ICooking[]
 }
-export const CookingCalculation = ({cookingTypeList, cookingList}: CookingCalculationProps) => {
+export const CookingCalculation = ({cookingList}: CookingCalculationProps) => {
+  const cookingTypeList =getCookingTypeList();
   const [cookingType, setCookingType] = useState('');
   const [cookingWeight, setCookingWeight] = useState(0);
   const [cookingDuration, setCookingDuration] = useState(0);

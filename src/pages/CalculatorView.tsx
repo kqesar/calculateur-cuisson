@@ -2,7 +2,7 @@ import {CookingCalculation} from "./CookingCalculation.tsx";
 import {useEffect, useState} from "react";
 import {InformationRow} from "@/components/InformationRow.tsx";
 import {TableRowCreationCooking} from "@/components/TableRowCreationCooking.tsx";
-import {getCookingList, getCookingTypeList} from "@/store/useCookingList.ts";
+import {getCookingList} from "@/store/useCookingList.ts";
 import {ICooking} from "@/interfaces";
 import {Button} from "@/components/ui/Button.tsx";
 
@@ -10,10 +10,8 @@ import {Button} from "@/components/ui/Button.tsx";
 export const CalculatorView = () => {
   const [createMode, setCreateMode] = useState(false);
   const [cookingList, setCookingList] = useState<ICooking[]>(getCookingList());
-  const [cookingTypeList, setCookingTypeList] = useState<string[]>(getCookingTypeList());
   useEffect(() => {
     setCookingList(getCookingList())
-    setCookingTypeList(getCookingTypeList());
   }, []);
   return (
     <>
@@ -36,7 +34,8 @@ export const CalculatorView = () => {
                 className="odd:bg-gray-100"
                 index={index}
                 onUpdate={()=> {
-                  setCookingList(getCookingList())
+                  console.log("toto",getCookingList())
+                  setCookingList([...getCookingList()])
                 }}
                 key={index}/>
             ))}
@@ -44,7 +43,6 @@ export const CalculatorView = () => {
             onAction={(cuisson: ICooking) => {
               setCreateMode(false)
               cookingList.push(cuisson)
-              setCookingTypeList(getCookingTypeList())
             }}/>}
         </tbody>
       </table>
@@ -53,8 +51,7 @@ export const CalculatorView = () => {
           onClick={() => setCreateMode(true)}>Ajout cuisson</Button>}
       </div>
       <h3 className="px-8 my-8 font-bold text-lg">Calcul de la cuisson</h3>
-      <CookingCalculation cookingList={cookingList}
-        cookingTypeList={cookingTypeList}/>
+      <CookingCalculation cookingList={cookingList}/>
     </>
   )
 }
