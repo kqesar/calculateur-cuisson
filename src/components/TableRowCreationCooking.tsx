@@ -1,9 +1,9 @@
-import {useState} from "react";
-import {ICooking} from "@/interfaces";
-import {getFromLocalStorage, setDataToLocalStorage} from "@/lib/storage.ts";
-import {Button} from "@/components/ui/Button.tsx";
-import {PlusIcon, XMarkIcon} from "@heroicons/react/16/solid";
-import {Input} from "@/components/ui/Input.tsx";
+import { useState } from "react";
+import { ICooking } from "@/interfaces";
+import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage.ts";
+import { Button } from "@/components/ui/Button.tsx";
+import { PlusIcon, XMarkIcon } from "@heroicons/react/16/solid";
+import { Input } from "@/components/ui/Input.tsx";
 
 type TableRowCreationCookingProps = {
   onAction(cuisson: ICooking): void
@@ -43,7 +43,7 @@ export const TableRowCreationCooking = ({onAction, onCancel}:TableRowCreationCoo
               weight: parseFloat(cuissonState.weight),
               duration: parseFloat(cuissonState.duration)
             };
-            setDataToLocalStorage("cuissons", [...cookingList, newCuisson])
+            setDataToLocalStorage<ICooking[]>("cuissons", [...cookingList, newCuisson])
             onAction(newCuisson);
           }}
         >

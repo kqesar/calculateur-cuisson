@@ -19,7 +19,6 @@ export default [
       'arrow-body-style': ["error", "as-needed"],
       'prefer-const': 'error',
       "react/react-in-jsx-scope": "off",
-
       "react/jsx-max-props-per-line": ["error", { maximum: 1 }],
     },
     settings: {
