@@ -5,13 +5,16 @@
  */
 export const getFromLocalStorage = <T>(key: string): T => {
   const data = localStorage.getItem(key);
-  if (!data) return '' as unknown as T;
+  if (!data) return "" as unknown as T;
 
   try {
     return JSON.parse(data) as T;
-  } catch(error) {
-    console.error(`Error getting data from local storage for key "${key}":`, error);
-    return '' as unknown as T;
+  } catch (error) {
+    console.error(
+      `Error getting data from local storage for key "${key}":`,
+      error
+    );
+    return "" as unknown as T;
   }
 };
 
@@ -24,6 +27,9 @@ export const setDataToLocalStorage = <T>(key: string, value: T) => {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (error) {
-    console.error(`Error setting data to local storage for key "${key}":`, error);
+    console.error(
+      `Error setting data to local storage for key "${key}":`,
+      error
+    );
   }
-}
+};

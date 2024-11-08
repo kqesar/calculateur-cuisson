@@ -1,27 +1,27 @@
-import {defineConfig} from 'vite';
-import react from '@vitejs/plugin-react';
-import * as path from "node:path";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import path from "node:path";
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
-    environment: 'jsdom',
+    environment: "jsdom",
     coverage: {
-      include: ['src'],
+      include: ["src"],
       exclude: [
-        'src/interface',
-        'src/vite-*.ts',
-        'src/App.tsx',
-        'src/main.tsx',
+        "src/interfaces",
+        "src/vite-*.ts",
+        "src/App.tsx",
+        "src/main.tsx",
       ],
     },
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
+      "@": path.resolve(__dirname, "src"),
     },
-    mainFields: ['module'],
+    mainFields: ["module"],
   },
 });
