@@ -2,12 +2,6 @@ import { ICooking } from "@/interfaces";
 import { useEffect, useState } from "react";
 import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage.ts";
 import { Button } from "@/components/ui/Button.tsx";
-import {
-  CheckIcon,
-  PencilSquareIcon,
-  TrashIcon,
-  XMarkIcon,
-} from "@heroicons/react/16/solid";
 import { Input } from "@/components/ui/Input.tsx";
 import { useForm } from "react-hook-form";
 import { showToast } from "@/components/ui/ToastNotification.tsx";
@@ -97,20 +91,22 @@ export const InformationRow = ({
       <td>
         <Button
           className="w-fit px-2.5 py-2.5"
+          size="small"
           disabled={!isValid}
           onClick={handleSubmit(updateRow)}
         >
-          <CheckIcon className="size-4 text-white" />
+          Valider
         </Button>
         <Button
           className="w-fit px-2.5 py-2.5 ml-4"
           variant="warning"
+          size="small"
           onClick={() => {
             setEditableMode(!editableMode);
             onUpdate();
           }}
         >
-          <XMarkIcon className="size-4 text-white" />
+          Annuler
         </Button>
       </td>
     </tr>
@@ -124,16 +120,18 @@ export const InformationRow = ({
       <td>
         <Button
           className="px-2.5 py-2.5"
+          size="small"
           onClick={() => setEditableMode(!editableMode)}
         >
-          <PencilSquareIcon className="size-4 text-white" />
+          Modifier
         </Button>
         <Button
           className="ml-4 px-2.5 py-2.5"
           onClick={() => deleteRow(index)}
           variant="danger"
+          size="small"
         >
-          <TrashIcon className="size-4 text-white" />
+          Supprimer
         </Button>
       </td>
     </tr>

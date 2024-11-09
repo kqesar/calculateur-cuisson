@@ -1,7 +1,6 @@
 import { ICooking } from "@/interfaces";
 import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage.ts";
 import { Button } from "@/components/ui/Button.tsx";
-import { PlusIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import { Input } from "@/components/ui/Input.tsx";
 import { useForm } from "react-hook-form";
 import { showToast } from "@/components/ui/ToastNotification.tsx";
@@ -76,16 +75,18 @@ export const TableRowCreationCooking = ({
           disabled={!isValid}
           onClick={handleSubmit(createCooking)}
           data-testid="button-create"
+          size="small"
         >
-          <PlusIcon className="size-4 text-white" />
+          Ajouter
         </Button>
         <Button
           className="ml-4 px-2.5 py-2.5"
           onClick={onCancel}
           variant="danger"
           data-testid="button-cancel"
+          size="small"
         >
-          <XMarkIcon className="size-4 text-white" />
+          Annuler
         </Button>
       </td>
     </tr>
