@@ -20,7 +20,7 @@
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.53.2",
     "react-toastify": "^10.0.6",
-    "tailwindcss": "^3.4.14"
+    "tailwindcss": "^3.4.17"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
