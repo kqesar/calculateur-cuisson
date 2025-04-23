@@ -24,19 +24,13 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: ButtonSize;
 };
 
-/**
- * Button component that renders a styled button with different variants.
- *
- * @param {ButtonProps} props - The props for the Button component.
- * @returns {JSX.Element} The rendered button component.
- */
 export const Button = ({
   children,
   size,
   className,
   variant,
   ...attributes
-}: ButtonProps): JSX.Element => {
+}: ButtonProps) => {
   const [cssVariant, setCssVariant] = useState("");
   const [cssSize, setCssSize] = useState("");
 
