@@ -18,7 +18,7 @@ describe("localStorage functions", () => {
 
   it("returns null when key does not exist in localStorage", () => {
     const result = getFromLocalStorage("nonexistentKey");
-    expect(result).toBe("");
+    expect(result).toBe(null);
   });
 
   it("returns parsed data when key exists in localStorage", () => {
@@ -55,6 +55,6 @@ describe("localStorage functions", () => {
     localStorage.setItem(key, "non-json-data");
 
     const result = getFromLocalStorage(key);
-    expect(result).toBe("");
+    expect(result).toBe(null);
   });
 });

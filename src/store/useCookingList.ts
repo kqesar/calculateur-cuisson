@@ -1,6 +1,13 @@
 import { ICooking } from "@/interfaces";
 import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage";
 
+/**
+ * Retrieves the cooking list from local storage. If no data is found,
+ * initializes the storage with an empty array and returns an empty list.
+ *
+ * @returns {ICooking[]} An array of cooking items retrieved from local storage,
+ * or an empty array if no data is found.
+ */
 export const getCookingList = (): ICooking[] => {
   const cuissons = getFromLocalStorage<ICooking[]>("cuissons");
   if (cuissons) {
@@ -10,6 +17,11 @@ export const getCookingList = (): ICooking[] => {
   return [];
 };
 
+/**
+ * Retrieves a list of cooking type names from the cooking list.
+ *
+ * @returns {string[]} An array of cooking type names.
+ */
 export const getCookingTypeList = (): string[] => {
   const cookingList = getCookingList();
   return cookingList.reduce(
