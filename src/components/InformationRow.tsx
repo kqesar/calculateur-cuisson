@@ -67,17 +67,19 @@ export const InformationRow = ({
           type="text"
           {...register("name", { required: "Name is required" })}
           error={!!errors.name}
+          className="w-[80px] sm:sm:w-full"
         />
       </td>
-      <td className="w-[25%] py-0.25">
+      <td className="w-[50px] sm:w-[25%] py-0.25">
         <Input
           type="number"
           min={1}
           {...register("weight", { required: "Weight is required", min: 1 })}
           error={!!errors.weight}
+          className="w-[80px] sm:w-full"
         />
       </td>
-      <td className="w-[25%] py-0.25">
+      <td className="w-[50px] sm:w-[25%] py-0.25">
         <Input
           type="number"
           min={1}
@@ -85,12 +87,13 @@ export const InformationRow = ({
             required: "Duration is required",
             min: 1,
           })}
+          className="w-[80px] sm:w-full"
           error={!!errors.duration}
         />
       </td>
       <td>
         <Button
-          className="w-fit px-2.5 py-2.5"
+          className="block sm:inline-block w-full sm:w-fit mb-1 sm:mb-0"
           size="small"
           disabled={!isValid}
           onClick={handleSubmit(updateRow)}
@@ -98,7 +101,7 @@ export const InformationRow = ({
           Valider
         </Button>
         <Button
-          className="w-fit px-2.5 py-2.5 ml-4"
+          className="block sm:inline-block ml-0 sm:ml-1"
           variant="warning"
           size="small"
           onClick={() => {
@@ -114,19 +117,19 @@ export const InformationRow = ({
     <tr
       className={`transition duration-300 ease-in-out hover:bg-gray-200 ${className}`}
     >
-      <td className="w-[25%] p-4">{cuisson?.name}</td>
-      <td className="w-[25%] p-4">{cuisson?.weight}</td>
-      <td className="w-[25%] p-4">{cuisson?.duration}</td>
+      <td className="w-[25%] p-2">{cuisson?.name}</td>
+      <td className="w-[50px] sm:w-[25%] p-2">{cuisson?.weight}</td>
+      <td className="w-[50px] sm:w-[25%] p-2">{cuisson?.duration}</td>
       <td>
         <Button
-          className="px-2.5 py-2.5"
+          className="block sm:inline-block w-full sm:w-fit mb-1 sm:mb-0"
           size="small"
           onClick={() => setEditableMode(!editableMode)}
         >
           Modifier
         </Button>
         <Button
-          className="ml-4 px-2.5 py-2.5"
+          className="block sm:inline-block ml-0 sm:ml-1"
           onClick={() => deleteRow(index)}
           variant="danger"
           size="small"

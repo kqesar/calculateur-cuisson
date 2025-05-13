@@ -45,6 +45,7 @@ export const TableRowCreationCooking = ({
           aria-invalid={!!errors.name}
           aria-describedby={errors.name ? errors.name.message : undefined}
           data-testid="input-name"
+          className="w-[80px] sm:sm:w-full"
         />
       </td>
       <td>
@@ -55,6 +56,7 @@ export const TableRowCreationCooking = ({
           error={!!errors.weight}
           {...register("weight", { required: "weight is required" })}
           data-testid="input-weight"
+          className="w-[80px] sm:sm:w-full"
         />
       </td>
       <td>
@@ -67,11 +69,12 @@ export const TableRowCreationCooking = ({
           }
           {...register("duration", { required: true })}
           data-testid="input-duration"
+          className="w-[80px] sm:sm:w-full"
         />
       </td>
       <td>
         <Button
-          className="px-2.5 py-2.5"
+          className="block sm:inline-block w-full sm:w-fit mb-1 sm:mb-0"
           disabled={!isValid}
           onClick={handleSubmit(createCooking)}
           data-testid="button-create"
@@ -80,7 +83,7 @@ export const TableRowCreationCooking = ({
           Ajouter
         </Button>
         <Button
-          className="ml-4 px-2.5 py-2.5"
+          className="block sm:inline-block ml-0 sm:ml-1"
           onClick={onCancel}
           variant="danger"
           data-testid="button-cancel"

@@ -6,6 +6,8 @@ import { forwardRef, InputHTMLAttributes } from "react";
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   /** Boolean indicating if there is an error */
   error?: boolean;
+  /** Additional class names for the input */
+  className?: string;
 };
 
 /**
@@ -15,12 +17,12 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
  * @returns {JSX.Element} The rendered input component.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ error, ...attributes }: InputProps, ref) => (
+  ({ error,className, ...attributes }: InputProps, ref) => (
     <input
       data-testid="input"
       ref={ref}
       {...attributes}
-      className={`border rounded py-1.5 px-3 text-base my-3 transition duration-300 ease-in-out focus:ring-2 focus:ring-blue-500 ${error ? "border-red-500 border-4 focus:outline-none" : "border-gray-500"}`}
+      className={`border rounded py-1.5 px-3 text-base my-3 transition duration-300 ease-in-out focus:ring-2 focus:ring-blue-500 ${error ? "border-red-500 border-4 focus:outline-none" : "border-gray-500"} ${className}`}
     />
   )
 );

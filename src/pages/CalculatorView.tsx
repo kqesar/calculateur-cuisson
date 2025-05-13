@@ -30,7 +30,7 @@ export const CalculatorView = () => {
             </th>
             <th className="text-center p-4 uppercase underline">Poids (kg)</th>
             <th className="text-center p-4 uppercase underline">
-              Durée (minutes)
+              Durée (min)
             </th>
             <th></th>
           </tr>
