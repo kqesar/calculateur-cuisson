@@ -53,8 +53,12 @@ export const TableRowCreationCooking = ({
           aria-describedby={errors.weight ? errors.weight.message : undefined}
           aria-invalid={!!errors.weight}
           error={!!errors.weight}
-          type="text"
-          {...register("weight", { required: "weight is required" })}
+          type="number"
+          {...register("weight", {
+            min: { message: "Weight must be positive", value: 1 },
+            required: "Weight is required",
+            valueAsNumber: true,
+          })}
           className="w-[80px] sm:sm:w-full"
           data-testid="input-weight"
         />
@@ -66,8 +70,12 @@ export const TableRowCreationCooking = ({
           }
           aria-invalid={!!errors.duration}
           error={!!errors.duration}
-          type="text"
-          {...register("duration", { required: true })}
+          type="number"
+          {...register("duration", {
+            min: { message: "Duration must be positive", value: 1 },
+            required: "Duration is required",
+            valueAsNumber: true,
+          })}
           className="w-[80px] sm:sm:w-full"
           data-testid="input-duration"
         />

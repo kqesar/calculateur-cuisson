@@ -54,6 +54,8 @@ export const InformationRow = ({
   const deleteRow = (index: number) => {
     const cookingList = getFromLocalStorage<ICooking[]>("cuissons") || [];
     const cuisson = cookingList[index];
+    if (!cuisson) return;
+
     cookingList.splice(index, 1);
     setDataToLocalStorage<ICooking[]>("cuissons", cookingList);
     onUpdate();

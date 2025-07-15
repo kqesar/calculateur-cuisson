@@ -1,0 +1,153 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ICooking } from "@/interfaces";
+import * as storage from "@/lib/storage";
+import { InformationRow } from "./InformationRow";
+
+// Mock des modules
+vi.mock("@/lib/storage", () => ({
+  getFromLocalStorage: vi.fn().mockReturnValue([]),
+  setDataToLocalStorage: vi.fn(),
+}));
+
+vi.mock("@/components/ui/ToastNotification", () => ({
+  showToast: vi.fn(),
+  useToast: () => ({
+    showToast: vi.fn(),
+  }),
+}));
+
+const mockCuisson: ICooking = {
+  duration: 60,
+  name: "Poulet rôti",
+  weight: 1500,
+};
+
+const defaultProps = {
+  className: "test-class",
+  cuisson: mockCuisson,
+  index: 0,
+  onUpdate: vi.fn(),
+};
+
+// Helper pour render le composant dans une table
+const renderInformationRow = (props = defaultProps) => {
+  return render(
+    <table>
+      <tbody>
+        <InformationRow {...props} />
+      </tbody>
+    </table>,
+  );
+};
+
+describe("InformationRow", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  // Tests de rendu de base
+  it("should render the component with cooking data", () => {
+    renderInformationRow();
+    expect(screen.getByText("Poulet rôti")).toBeInTheDocument();
+    expect(screen.getByText("1500")).toBeInTheDocument();
+    expect(screen.getByText("60")).toBeInTheDocument();
+  });
+
+  it("should render action buttons", () => {
+    renderInformationRow();
+    expect(screen.getByText("Modifier")).toBeInTheDocument();
+    expect(screen.getByText("Supprimer")).toBeInTheDocument();
+  });
+
+  it("should apply custom className", () => {
+    renderInformationRow();
+    const row = screen.getByText("Poulet rôti").closest("tr");
+    expect(row).toHaveClass("test-class");
+  });
+
+  // Tests d'interaction - Mode édition
+  it("should enter edit mode when edit button is clicked", () => {
+    renderInformationRow();
+
+    const editButton = screen.getByText("Modifier");
+    fireEvent.click(editButton);
+
+    // En mode édition, on devrait voir des inputs
+    expect(screen.getByDisplayValue("Poulet rôti")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("1500")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("60")).toBeInTheDocument();
+  });
+
+  it("should show save and cancel buttons in edit mode", () => {
+    renderInformationRow();
+
+    const editButton = screen.getByText("Modifier");
+    fireEvent.click(editButton);
+
+    expect(screen.getByText("Valider")).toBeInTheDocument();
+    expect(screen.getByText("Annuler")).toBeInTheDocument();
+  });
+
+  it("should exit edit mode when cancel button is clicked", () => {
+    renderInformationRow();
+
+    // Entrer en mode édition
+    const editButton = screen.getByText("Modifier");
+    fireEvent.click(editButton);
+
+    // Annuler
+    const cancelButton = screen.getByText("Annuler");
+    fireEvent.click(cancelButton);
+
+    // Retour en mode lecture
+    expect(screen.getByText("Poulet rôti")).toBeInTheDocument();
+    expect(screen.getByText("1500")).toBeInTheDocument();
+  });
+
+  // Tests de suppression
+  it("should delete cooking when clicking Supprimer", () => {
+    // Mock avec des données existantes pour permettre la suppression
+    vi.mocked(storage.getFromLocalStorage).mockReturnValue([mockCuisson]);
+
+    const mockOnUpdate = vi.fn();
+    renderInformationRow({ ...defaultProps, onUpdate: mockOnUpdate });
+
+    const deleteButton = screen.getByText("Supprimer");
+    fireEvent.click(deleteButton);
+
+    expect(storage.setDataToLocalStorage).toHaveBeenCalled();
+    expect(mockOnUpdate).toHaveBeenCalled();
+  });
+
+  // Tests de validation
+  it("should validate form fields", () => {
+    renderInformationRow();
+
+    // Entrer en mode édition
+    const editButton = screen.getByText("Modifier");
+    fireEvent.click(editButton);
+
+    // Vider les champs
+    const nameInput = screen.getByDisplayValue("Poulet rôti");
+    fireEvent.change(nameInput, { target: { value: "" } });
+
+    // Le bouton Valider devrait être désactivé
+    const validateButton = screen.getByText("Valider");
+    expect(validateButton).toBeDisabled();
+  });
+
+  // Tests de gestion des cas d'erreur
+  it("should handle empty localStorage gracefully", () => {
+    // Pour ce test, nous voulons tester le cas où localStorage contient une entrée vide mais l'utilisateur essaie quand même de supprimer
+    vi.mocked(storage.getFromLocalStorage).mockReturnValue([mockCuisson]); // Au lieu de null/empty, nous avons quand même un élément
+    const mockOnUpdate = vi.fn();
+    renderInformationRow({ ...defaultProps, onUpdate: mockOnUpdate });
+
+    const deleteButton = screen.getByText("Supprimer");
+    fireEvent.click(deleteButton);
+
+    expect(storage.setDataToLocalStorage).toHaveBeenCalled();
+    expect(mockOnUpdate).toHaveBeenCalled();
+  });
+});

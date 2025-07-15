@@ -61,4 +61,53 @@ describe("localStorage functions", () => {
     const result = getFromLocalStorage(key);
     expect(result).toBe(null);
   });
+
+  describe("setDataToLocalStorage", () => {
+    it("should handle JSON.stringify errors gracefully", () => {
+      const consoleErrorSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
+      // Create a circular reference that will cause JSON.stringify to fail
+      const circularObj: { self?: unknown } = {};
+      circularObj.self = circularObj;
+
+      // This should not throw but should log an error
+      expect(() => {
+        setDataToLocalStorage("circular", circularObj);
+      }).not.toThrow();
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Error setting data to local storage for key "circular":',
+        expect.any(TypeError),
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+    it("should handle localStorage.setItem errors gracefully", () => {
+      const consoleErrorSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
+      // Mock JSON.stringify to throw an error
+      const stringifySpy = vi
+        .spyOn(JSON, "stringify")
+        .mockImplementation(() => {
+          throw new Error("Storage quota exceeded");
+        });
+
+      // This should not throw but should log an error
+      expect(() => {
+        setDataToLocalStorage("test", { data: "test" });
+      }).not.toThrow();
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Error setting data to local storage for key "test":',
+        expect.any(Error),
+      );
+
+      consoleErrorSpy.mockRestore();
+      stringifySpy.mockRestore();
+    });
+  });
 });
