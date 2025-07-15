@@ -1,9 +1,9 @@
-import { ICooking } from "@/interfaces";
-import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage.ts";
+import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/Button.tsx";
 import { Input } from "@/components/ui/Input.tsx";
-import { useForm } from "react-hook-form";
 import { showToast } from "@/components/ui/ToastNotification.tsx";
+import type { ICooking } from "@/interfaces";
+import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage.ts";
 
 type TableRowCreationCookingProps = {
   onAction(cuisson: ICooking): void;
@@ -24,70 +24,70 @@ export const TableRowCreationCooking = ({
   const createCooking = (cuissonState: ICooking) => {
     const cookingList = getFromLocalStorage<ICooking[]>("cuissons") || [];
     const newCuisson: ICooking = {
+      duration: cuissonState.duration,
       name: cuissonState.name.trim(),
       weight: cuissonState.weight,
-      duration: cuissonState.duration,
     };
     setDataToLocalStorage<ICooking[]>("cuissons", [...cookingList, newCuisson]);
     onAction(newCuisson);
     showToast(
       `La cuisson '${cuissonState.name.trim()}' a été créée`,
-      "success"
+      "success",
     );
   };
   return (
     <tr>
       <td>
         <Input
-          type="text"
           error={!!errors.name}
+          type="text"
           {...register("name", { required: "Name is required" })}
-          aria-invalid={!!errors.name}
           aria-describedby={errors.name ? errors.name.message : undefined}
+          aria-invalid={!!errors.name}
+          className="w-[80px] sm:sm:w-full"
           data-testid="input-name"
-          className="w-[80px] sm:sm:w-full"
         />
       </td>
       <td>
         <Input
-          type="text"
-          aria-invalid={!!errors.weight}
           aria-describedby={errors.weight ? errors.weight.message : undefined}
+          aria-invalid={!!errors.weight}
           error={!!errors.weight}
+          type="text"
           {...register("weight", { required: "weight is required" })}
-          data-testid="input-weight"
           className="w-[80px] sm:sm:w-full"
+          data-testid="input-weight"
         />
       </td>
       <td>
         <Input
-          type="text"
-          error={!!errors.duration}
-          aria-invalid={!!errors.duration}
           aria-describedby={
             errors.duration ? errors.duration.message : undefined
           }
+          aria-invalid={!!errors.duration}
+          error={!!errors.duration}
+          type="text"
           {...register("duration", { required: true })}
-          data-testid="input-duration"
           className="w-[80px] sm:sm:w-full"
+          data-testid="input-duration"
         />
       </td>
       <td>
         <Button
-          className="block sm:inline-block w-full sm:w-fit mb-1 sm:mb-0"
+          className="mb-1 block w-full sm:mb-0 sm:inline-block sm:w-fit"
+          data-testid="button-create"
           disabled={!isValid}
           onClick={handleSubmit(createCooking)}
-          data-testid="button-create"
           size="small"
         >
           Ajouter
         </Button>
         <Button
-          className="block sm:inline-block ml-0 sm:ml-1"
-          onClick={onCancel}
-          variant="danger"
+          className="ml-0 block sm:ml-1 sm:inline-block"
           data-testid="button-cancel"
+          onClick={onCancel}
           size="small"
+          variant="danger"
         >
           Annuler
         </Button>

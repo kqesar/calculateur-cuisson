@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import { showToast, ToastNotification } from "./ToastNotification";
 import { toast } from "react-toastify";
 import { vi } from "vitest";
+import { showToast, ToastNotification } from "./ToastNotification";
 import "@testing-library/jest-dom";
 
 vi.mock("react-toastify", () => ({
-  toast: vi.fn(),
   ToastContainer: () => <div>Mocked ToastContainer</div>,
+  toast: vi.fn(),
 }));
 
 describe("ToastNotification Component", () => {

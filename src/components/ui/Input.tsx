@@ -1,4 +1,4 @@
-import { forwardRef, InputHTMLAttributes } from "react";
+import { forwardRef, type InputHTMLAttributes } from "react";
 
 /**
  * Props for the Input component.
@@ -17,12 +17,12 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
  * @returns {JSX.Element} The rendered input component.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ error,className, ...attributes }: InputProps, ref) => (
+  ({ error, className, ...attributes }: InputProps, ref) => (
     <input
       data-testid="input"
       ref={ref}
       {...attributes}
-      className={`border rounded py-1.5 px-3 text-base my-3 transition duration-300 ease-in-out focus:ring-2 focus:ring-blue-500 ${error ? "border-red-500 border-4 focus:outline-none" : "border-gray-500"} ${className}`}
+      className={`my-3 rounded border px-3 py-1.5 text-base transition duration-300 ease-in-out focus:ring-2 focus:ring-blue-500 ${error ? "border-4 border-red-500 focus:outline-none" : "border-gray-500"} ${className}`}
     />
-  )
+  ),
 );

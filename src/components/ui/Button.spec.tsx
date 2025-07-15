@@ -50,7 +50,7 @@ describe("Button Component", () => {
     render(<Button disabled>Disabled</Button>);
     const button = screen.getByText("Disabled");
     expect(button).toHaveClass(
-      "disabled:cursor-not-allowed disabled:opacity-50"
+      "disabled:cursor-not-allowed disabled:opacity-50",
     );
   });
 });
