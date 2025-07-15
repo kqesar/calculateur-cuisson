@@ -62,6 +62,7 @@ export const CookingCalculation = ({
             Poids de la cuisson:
           </label>
           <Input
+            id="weight"
             onChange={(event) => {
               const weight = parseFloat(event.target.value.replace(",", "."));
               setCookingWeight(weight);

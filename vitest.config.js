@@ -13,15 +13,11 @@ export default defineConfig({
   },
   test: {
     coverage: {
-      exclude: [
-        "src/interfaces",
-        "src/vite-*.ts",
-        "src/App.tsx",
-        "src/main.tsx",
-      ],
+      exclude: ["src/interfaces", "src/vite-*.ts", "src/main.tsx"],
       include: ["src"],
     },
     environment: "jsdom",
     globals: true,
+    setupFiles: ["src/test-setup.ts"],
   },
 });
