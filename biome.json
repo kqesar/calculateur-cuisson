@@ -21,14 +21,14 @@
     "ignoreUnknown": false,
     "includes": [
       "**",
-      "!node_modules",
-      "!dist",
-      "!.husky",
-      "!build",
-      "!coverage",
+      "!**/node_modules/**",
+      "!**/dist/**",
+      "!**/.husky/**",
+      "!**/build/**",
+      "!**/coverage/**",
       "!package.json",
       "!pnpm-lock.yaml",
-      "!.git"
+      "!**/.git/**"
     ]
   },
   "formatter": {
