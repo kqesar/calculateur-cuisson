@@ -1,4 +1,4 @@
-import { toast, ToastContainer } from "react-toastify";
+import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 export const showToast = (message: string, type: "success" | "error") => {
@@ -7,15 +7,15 @@ export const showToast = (message: string, type: "success" | "error") => {
 
 export const ToastNotification = () => (
   <ToastContainer
-    position="top-right"
     autoClose={3000}
+    closeOnClick
+    draggable
     hideProgressBar={false}
     newestOnTop={false}
-    closeOnClick
-    rtl={false}
     pauseOnFocusLoss
-    draggable
     pauseOnHover
+    position="top-right"
+    rtl={false}
     theme="dark"
   />
 );

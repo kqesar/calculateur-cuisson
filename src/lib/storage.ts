@@ -18,7 +18,7 @@ export const getFromLocalStorage = <T>(key: string): T | null => {
   } catch (error) {
     console.error(
       `Error getting data from local storage for key "${key}":`,
-      error
+      error,
     );
     return null;
   }
@@ -38,7 +38,7 @@ export const setDataToLocalStorage = <T>(key: string, value: T): void => {
   } catch (error) {
     console.error(
       `Error setting data to local storage for key "${key}":`,
-      error
+      error,
     );
   }
 };

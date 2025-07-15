@@ -5,7 +5,7 @@
  * @returns A formatted string representing the duration in hours and minutes (e.g., "1 h 30 (90 minutes)").
  */
 export const getTextCookingDuration = (duration: number) => {
-  if (isNaN(duration)) {
+  if (Number.isNaN(duration)) {
     return "";
   }
   const heure = Math.floor(duration / 60);

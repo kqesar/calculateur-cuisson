@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { ICooking } from "@/interfaces";
-import { getTextCookingDuration } from "@/lib/duration";
 import { Input } from "@/components/ui/Input.tsx";
+import type { ICooking } from "@/interfaces";
+import { getTextCookingDuration } from "@/lib/duration";
 import { getCookingTypeList } from "@/store/useCookingList.ts";
 
 type CookingCalculationProps = {
@@ -17,34 +17,31 @@ export const CookingCalculation = ({
 
   useEffect(() => {
     const cuisson = cookingList.find(
-      (cuisson: ICooking) => cuisson.name === cookingType
+      (cuisson: ICooking) => cuisson.name === cookingType,
     );
     if (cuisson) {
       const poidsCuisson = parseFloat(
-        cookingWeight.toString().replace(",", ".")
+        cookingWeight.toString().replace(",", "."),
       );
       setCookingDuration(
-        () => (poidsCuisson * cuisson.duration) / cuisson.weight
+        () => (poidsCuisson * cuisson.duration) / cuisson.weight,
       );
     }
   }, [cookingWeight, cookingList, cookingType]);
 
   const displayCookingDuration = useMemo(
     () => getTextCookingDuration(cookingDuration),
-    [cookingDuration]
+    [cookingDuration],
   );
 
   return (
     <>
       <div className="px-8">
-        <label
-          htmlFor="cooking-type"
-          className="w-[20%] inline-block"
-        >
+        <label className="inline-block w-[20%]" htmlFor="cooking-type">
           Type de viande:
         </label>
         <select
-          className="bg-white border border-gray-300 rounded py-2 px-3 text-base"
+          className="rounded border border-gray-300 bg-white px-3 py-2 text-base"
           id="cooking-type"
           name="cooking-type"
           onChange={(event) => {
@@ -52,35 +49,29 @@ export const CookingCalculation = ({
           }}
         >
           <option value="">Sélectionner type de viande</option>
-          {cookingTypeList.map((cookingType, index) => (
-            <option
-              value={cookingType}
-              key={index}
-            >
+          {cookingTypeList.map((cookingType) => (
+            <option key={cookingType} value={cookingType}>
               {cookingType}
             </option>
           ))}
         </select>
       </div>
-      {cookingType != "" && (
-        <div className="px-8 my-8">
-          <label
-            className="inline-block w-[20%]"
-            htmlFor="weight"
-          >
+      {cookingType !== "" && (
+        <div className="my-8 px-8">
+          <label className="inline-block w-[20%]" htmlFor="weight">
             Poids de la cuisson:
           </label>
           <Input
-            type="number"
             onChange={(event) => {
               const weight = parseFloat(event.target.value.replace(",", "."));
               setCookingWeight(weight);
             }}
+            type="number"
           />
         </div>
       )}
       {cookingWeight > 0 && cookingDuration > 0 && (
-        <div className="px-8 my-4 p-4 bg-amber-100 border border-amber-300 rounded">
+        <div className="my-4 rounded border border-amber-300 bg-amber-100 p-4 px-8">
           <span className="font-bold text-lg">
             Le cuisson du {cookingType} prendra {displayCookingDuration}
           </span>

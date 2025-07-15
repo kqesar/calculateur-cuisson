@@ -1,10 +1,10 @@
-import { ICooking } from "@/interfaces";
 import { useEffect, useState } from "react";
-import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage.ts";
+import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/Button.tsx";
 import { Input } from "@/components/ui/Input.tsx";
-import { useForm } from "react-hook-form";
 import { showToast } from "@/components/ui/ToastNotification.tsx";
+import type { ICooking } from "@/interfaces";
+import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage.ts";
 
 type InformationRowProps = {
   cuisson: ICooking;
@@ -33,21 +33,21 @@ export const InformationRow = ({
     setValue("name", cuisson.name);
     setValue("weight", cuisson.weight);
     setValue("duration", cuisson.duration);
-  }, [cuisson]);
+  }, [cuisson, setValue]);
 
   const updateRow = (cuissonState: ICooking) => {
     const cookingList = getFromLocalStorage<ICooking[]>("cuissons") || [];
     cookingList[index] = {
+      duration: cuissonState.duration,
       name: cuissonState.name.trim(),
       weight: cuissonState.weight,
-      duration: cuissonState.duration,
     };
     setDataToLocalStorage<ICooking[]>("cuissons", cookingList);
     setEditableMode(!editableMode);
     onUpdate();
     showToast(
       `La cuisson '${cuissonState.name.trim()}' a été mise à jour`,
-      "success"
+      "success",
     );
   };
 
@@ -66,26 +66,26 @@ export const InformationRow = ({
         <Input
           type="text"
           {...register("name", { required: "Name is required" })}
-          error={!!errors.name}
           className="w-[80px] sm:sm:w-full"
+          error={!!errors.name}
         />
       </td>
-      <td className="w-[50px] sm:w-[25%] py-0.25">
+      <td className="w-[50px] py-0.25 sm:w-[25%]">
         <Input
-          type="number"
           min={1}
-          {...register("weight", { required: "Weight is required", min: 1 })}
-          error={!!errors.weight}
+          type="number"
+          {...register("weight", { min: 1, required: "Weight is required" })}
           className="w-[80px] sm:w-full"
+          error={!!errors.weight}
         />
       </td>
-      <td className="w-[50px] sm:w-[25%] py-0.25">
+      <td className="w-[50px] py-0.25 sm:w-[25%]">
         <Input
-          type="number"
           min={1}
+          type="number"
           {...register("duration", {
-            required: "Duration is required",
             min: 1,
+            required: "Duration is required",
           })}
           className="w-[80px] sm:w-full"
           error={!!errors.duration}
@@ -93,21 +93,21 @@ export const InformationRow = ({
       </td>
       <td>
         <Button
-          className="block sm:inline-block w-full sm:w-fit mb-1 sm:mb-0"
-          size="small"
+          className="mb-1 block w-full sm:mb-0 sm:inline-block sm:w-fit"
           disabled={!isValid}
           onClick={handleSubmit(updateRow)}
+          size="small"
         >
           Valider
         </Button>
         <Button
-          className="block sm:inline-block ml-0 sm:ml-1"
-          variant="warning"
-          size="small"
+          className="ml-0 block sm:ml-1 sm:inline-block"
           onClick={() => {
             setEditableMode(!editableMode);
             onUpdate();
           }}
+          size="small"
+          variant="warning"
         >
           Annuler
         </Button>
@@ -118,21 +118,21 @@ export const InformationRow = ({
       className={`transition duration-300 ease-in-out hover:bg-gray-200 ${className}`}
     >
       <td className="w-[25%] p-2">{cuisson?.name}</td>
-      <td className="w-[50px] sm:w-[25%] p-2">{cuisson?.weight}</td>
-      <td className="w-[50px] sm:w-[25%] p-2">{cuisson?.duration}</td>
+      <td className="w-[50px] p-2 sm:w-[25%]">{cuisson?.weight}</td>
+      <td className="w-[50px] p-2 sm:w-[25%]">{cuisson?.duration}</td>
       <td>
         <Button
-          className="block sm:inline-block w-full sm:w-fit mb-1 sm:mb-0"
-          size="small"
+          className="mb-1 block w-full sm:mb-0 sm:inline-block sm:w-fit"
           onClick={() => setEditableMode(!editableMode)}
+          size="small"
         >
           Modifier
         </Button>
         <Button
-          className="block sm:inline-block ml-0 sm:ml-1"
+          className="ml-0 block sm:ml-1 sm:inline-block"
           onClick={() => deleteRow(index)}
-          variant="danger"
           size="small"
+          variant="danger"
         >
           Supprimer
         </Button>

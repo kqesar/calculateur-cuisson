@@ -1,11 +1,11 @@
-import { CookingCalculation } from "./CookingCalculation.tsx";
 import { useEffect, useState } from "react";
 import { InformationRow } from "@/components/InformationRow.tsx";
 import { TableRowCreationCooking } from "@/components/TableRowCreationCooking.tsx";
-import { getCookingList } from "@/store/useCookingList.ts";
-import { ICooking } from "@/interfaces";
 import { Button } from "@/components/ui/Button.tsx";
 import { ToastNotification } from "@/components/ui/ToastNotification.tsx";
+import type { ICooking } from "@/interfaces";
+import { getCookingList } from "@/store/useCookingList.ts";
+import { CookingCalculation } from "./CookingCalculation.tsx";
 
 export const CalculatorView = () => {
   const [createMode, setCreateMode] = useState(false);
@@ -16,44 +16,42 @@ export const CalculatorView = () => {
   return (
     <>
       <ToastNotification />
-      <h1 className="text-center my-8 font-bold text-xl">
+      <h1 className="my-8 text-center font-bold text-xl">
         Calculateur cuisson
       </h1>
-      <h2 className="ml-8 my-8 font-bold text-xl">
+      <h2 className="my-8 ml-8 font-bold text-xl">
         Paramétrage type de viande
       </h2>
-      <table className="w-[90%] mx-auto">
+      <table className="mx-auto w-[90%]">
         <thead>
           <tr>
-            <th className="text-center p-4 uppercase underline">
+            <th className="p-4 text-center uppercase underline">
               Type de cuisson
             </th>
-            <th className="text-center p-4 uppercase underline">Poids (kg)</th>
-            <th className="text-center p-4 uppercase underline">
-              Durée (min)
-            </th>
+            <th className="p-4 text-center uppercase underline">Poids (kg)</th>
+            <th className="p-4 text-center uppercase underline">Durée (min)</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
           {cookingList.map((cuisson, index) => (
             <InformationRow
-              cuisson={cuisson}
               className="odd:bg-gray-100 hover:bg-gray-200"
+              cuisson={cuisson}
               index={index}
+              key={`${cuisson.name}-${cuisson.weight}-${cuisson.duration}`}
               onUpdate={() => {
                 setCookingList([...getCookingList()]);
               }}
-              key={index}
             />
           ))}
           {createMode && (
             <TableRowCreationCooking
-              onCancel={() => setCreateMode(false)}
               onAction={(cuisson: ICooking) => {
                 setCreateMode(false);
                 cookingList.push(cuisson);
               }}
+              onCancel={() => setCreateMode(false)}
             />
           )}
         </tbody>
@@ -61,14 +59,14 @@ export const CalculatorView = () => {
       <div className="w-[90%] justify-center">
         {!createMode && (
           <Button
-            className="rounded-t-none mx-auto block"
+            className="mx-auto block rounded-t-none"
             onClick={() => setCreateMode(true)}
           >
             Ajout cuisson
           </Button>
         )}
       </div>
-      <h3 className="px-8 my-8 font-bold text-lg">Calcul de la cuisson</h3>
+      <h3 className="my-8 px-8 font-bold text-lg">Calcul de la cuisson</h3>
       <CookingCalculation cookingList={cookingList} />
     </>
   );

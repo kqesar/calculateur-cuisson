@@ -8,31 +8,39 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
-  build:
-    name: Generate the app
+  ci:
+    name: Lint, Build and Test
     runs-on: ubuntu-latest
     steps:
-      - name: checkout
-        uses: actions/checkout@v3
-      - name: Use node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '20.x'
-      - name: Install dependencies
-        run: npx pnpm@8 install
-      - run: npx pnpm@8 build
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  lint:
-    name: Check lint of app
-    runs-on: ubuntu-latest
-    steps:
-      - name: checkout
-        uses: actions/checkout@v3
-      - name: Use node.js
-        uses: actions/setup-node@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20.x'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
+      - name: Setup pnpm cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.pnpm-store
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
       - name: Install dependencies
-        run: npx pnpm@8 install
-      - name: lint code
-        run: npx pnpm@9 lint
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Lint code
+        run: pnpm lint
+
+      - name: Build application
+        run: pnpm build
+
+      - name: Run tests
+        run: pnpm test

@@ -1,4 +1,4 @@
-import { ICooking } from "@/interfaces";
+import type { ICooking } from "@/interfaces";
 import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage";
 
 /**
@@ -24,8 +24,8 @@ export const getCookingList = (): ICooking[] => {
  */
 export const getCookingTypeList = (): string[] => {
   const cookingList = getCookingList();
-  return cookingList.reduce(
-    (all: string[], cuisson) => [...all, cuisson.name],
-    []
-  );
+  return cookingList.reduce((all: string[], cuisson) => {
+    all.push(cuisson.name);
+    return all;
+  }, []);
 };
