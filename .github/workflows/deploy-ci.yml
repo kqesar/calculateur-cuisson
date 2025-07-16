@@ -43,7 +43,7 @@ jobs:
         run: pnpm build
 
       - name: Run tests
-        run: pnpm test
+        run: pnpm test --reporter=basic
 
   push-to-registry:
     name: Push to registry the docker image

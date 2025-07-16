@@ -35,6 +35,11 @@
     "enabled": true,
     "useEditorconfig": true
   },
+  "javascript": {
+    "formatter": {
+      "enabled": true
+    }
+  },
   "json": {
     "formatter": {
       "enabled": true
@@ -45,10 +50,5 @@
     "rules": {
       "recommended": true
     }
-  },
-  "vcs": {
-    "clientKind": "git",
-    "enabled": true,
-    "useIgnoreFile": true
   }
 }
