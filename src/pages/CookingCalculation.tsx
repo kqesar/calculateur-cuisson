@@ -12,15 +12,18 @@ import { getCookingTypeList } from "@/store/useCookingList.ts";
 
 type CookingCalculationProps = {
   cookingList: ICooking[];
+  onCalculationSaved?: () => void;
 };
 export const CookingCalculation = ({
   cookingList,
+  onCalculationSaved,
 }: CookingCalculationProps) => {
   const { t } = useTranslation();
   const cookingTypeList = getCookingTypeList();
   const [cookingType, setCookingType] = useState("");
   const [cookingWeight, setCookingWeight] = useState(0);
   const [cookingDuration, setCookingDuration] = useState(0);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     const cuisson = cookingList.find(
@@ -41,13 +44,21 @@ export const CookingCalculation = ({
     [cookingDuration],
   );
 
-  const handleSaveCalculation = () => {
+  const handleSaveCalculation = async () => {
     if (cookingType && cookingWeight > 0 && cookingDuration > 0) {
+      setIsSaving(true);
+
       saveCalculationToHistory(cookingType, cookingWeight, cookingDuration);
       showToast(
         `Calcul sauvegardé: ${cookingType} ${cookingWeight}kg`,
         "success",
       );
+
+      // Déclencher la mise à jour de l'historique
+      onCalculationSaved?.();
+
+      // Animation de feedback
+      setTimeout(() => setIsSaving(false), 1000);
     }
   };
 
@@ -90,27 +101,41 @@ export const CookingCalculation = ({
       )}
 
       {cookingWeight > 0 && cookingDuration > 0 && (
-        <div className="mx-4 rounded-lg border border-amber-300 bg-amber-50 p-3 sm:mx-8 sm:p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <span className="mr-2 text-amber-600">⏱️</span>
-              <span
-                className="font-semibold text-sm text-amber-800 sm:text-base"
-                data-testid="cooking-result"
-              >
-                {t("cooking_calculation_result", {
-                  cookingType,
-                  duration: displayCookingDuration,
-                })}
-              </span>
+        <div className="mx-4 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 p-4 sm:mx-8 sm:p-6 shadow-lg">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="flex items-center flex-1 min-w-0">
+              <div className="w-10 h-10 bg-amber-200 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                <span className="text-xl">⏱️</span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-amber-700 mb-1 font-medium uppercase tracking-wide">
+                  Temps de cuisson calculé
+                </p>
+                <p
+                  className="font-bold text-amber-900 text-sm sm:text-lg leading-tight"
+                  data-testid="cooking-result"
+                >
+                  {t("cooking_calculation_result", {
+                    cookingType,
+                    duration: displayCookingDuration,
+                  })}
+                </p>
+              </div>
             </div>
             <Button
-              className="ml-3 text-xs px-2 py-1 sm:text-sm sm:px-3 sm:py-2"
+              className={`bg-green-600 hover:bg-green-700 text-white border-0 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 text-xs px-3 py-2 sm:text-sm sm:px-4 sm:py-2 flex items-center gap-2 ${
+                isSaving ? "animate-pulse bg-green-500" : ""
+              }`}
               data-testid="save-calculation-button"
+              disabled={isSaving}
               onClick={handleSaveCalculation}
               size="small"
             >
-              💾 {t("history_save_calculation")}
+              <span className="text-base">{isSaving ? "✅" : "💾"}</span>
+              <span className="hidden sm:inline">
+                {isSaving ? "Sauvegardé!" : t("history_save_calculation")}
+              </span>
+              <span className="sm:hidden">{isSaving ? "OK!" : "Sauver"}</span>
             </Button>
           </div>
         </div>

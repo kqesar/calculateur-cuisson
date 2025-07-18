@@ -106,7 +106,10 @@ export const CalculatorView = () => {
       >
         {t("cooking_calculation_title")}
       </h3>
-      <CookingCalculation cookingList={cookingList} />
+      <CookingCalculation
+        cookingList={cookingList}
+        onCalculationSaved={handleHistoryUpdate}
+      />
 
       <h3
         className="my-4 px-4 font-bold text-lg sm:my-8 sm:px-8"

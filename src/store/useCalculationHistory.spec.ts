@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ICalculationHistory } from "@/interfaces";
 import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage.ts";
 import {
   clearCalculationHistory,
