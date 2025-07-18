@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { InformationRow } from "@/components/InformationRow.tsx";
+import { LanguageSelector } from "@/components/LanguageSelector.tsx";
 import { TableRowCreationCooking } from "@/components/TableRowCreationCooking.tsx";
 import { Button } from "@/components/ui/Button.tsx";
 import { ToastNotification } from "@/components/ui/ToastNotification.tsx";
@@ -8,6 +10,7 @@ import { getCookingList } from "@/store/useCookingList.ts";
 import { CookingCalculation } from "./CookingCalculation.tsx";
 
 export const CalculatorView = () => {
+  const { t } = useTranslation();
   const [createMode, setCreateMode] = useState(false);
   const [cookingList, setCookingList] = useState<ICooking[]>(getCookingList());
   useEffect(() => {
@@ -15,21 +18,24 @@ export const CalculatorView = () => {
   }, []);
   return (
     <>
+      <LanguageSelector />
       <ToastNotification />
-      <h1 className="my-8 text-center font-bold text-xl">
-        Calculateur cuisson
-      </h1>
+      <h1 className="my-8 text-center font-bold text-xl">{t("app_title")}</h1>
       <h2 className="my-8 ml-8 font-bold text-xl">
-        Paramétrage type de viande
+        {t("cooking_settings_title")}
       </h2>
       <table className="mx-auto w-[90%]">
         <thead>
           <tr>
             <th className="p-4 text-center uppercase underline">
-              Type de cuisson
+              {t("cooking_settings_headers_type")}
             </th>
-            <th className="p-4 text-center uppercase underline">Poids (kg)</th>
-            <th className="p-4 text-center uppercase underline">Durée (min)</th>
+            <th className="p-4 text-center uppercase underline">
+              {t("cooking_settings_headers_weight")}
+            </th>
+            <th className="p-4 text-center uppercase underline">
+              {t("cooking_settings_headers_duration")}
+            </th>
             <th></th>
           </tr>
         </thead>
@@ -62,11 +68,13 @@ export const CalculatorView = () => {
             className="mx-auto block rounded-t-none"
             onClick={() => setCreateMode(true)}
           >
-            Ajout cuisson
+            {t("actions_add_cooking")}
           </Button>
         )}
       </div>
-      <h3 className="my-8 px-8 font-bold text-lg">Calcul de la cuisson</h3>
+      <h3 className="my-8 px-8 font-bold text-lg">
+        {t("cooking_calculation_title")}
+      </h3>
       <CookingCalculation cookingList={cookingList} />
     </>
   );

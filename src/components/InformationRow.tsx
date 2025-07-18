@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button.tsx";
 import { Input } from "@/components/ui/Input.tsx";
 import { showToast } from "@/components/ui/ToastNotification.tsx";
@@ -18,6 +19,7 @@ export const InformationRow = ({
   onUpdate,
   className,
 }: InformationRowProps) => {
+  const { t } = useTranslation();
   const [editableMode, setEditableMode] = useState(false);
 
   const {
@@ -46,7 +48,7 @@ export const InformationRow = ({
     setEditableMode(!editableMode);
     onUpdate();
     showToast(
-      `La cuisson '${cuissonState.name.trim()}' a été mise à jour`,
+      t("messages_cooking_updated", { name: cuissonState.name.trim() }),
       "success",
     );
   };
@@ -59,7 +61,10 @@ export const InformationRow = ({
     cookingList.splice(index, 1);
     setDataToLocalStorage<ICooking[]>("cuissons", cookingList);
     onUpdate();
-    showToast(`La cuisson '${cuisson.name.trim()}' a été supprimée`, "success");
+    showToast(
+      t("messages_cooking_deleted", { name: cuisson.name.trim() }),
+      "success",
+    );
   };
 
   return editableMode ? (
@@ -67,7 +72,9 @@ export const InformationRow = ({
       <td className="w-[25%] py-0.25 pl-1">
         <Input
           type="text"
-          {...register("name", { required: "Name is required" })}
+          {...register("name", {
+            required: t("cooking_form_validation_name_required"),
+          })}
           className="w-[80px] sm:sm:w-full"
           error={!!errors.name}
         />
@@ -76,7 +83,10 @@ export const InformationRow = ({
         <Input
           min={1}
           type="number"
-          {...register("weight", { min: 1, required: "Weight is required" })}
+          {...register("weight", {
+            min: 1,
+            required: t("cooking_form_validation_weight_required"),
+          })}
           className="w-[80px] sm:w-full"
           error={!!errors.weight}
         />
@@ -87,7 +97,7 @@ export const InformationRow = ({
           type="number"
           {...register("duration", {
             min: 1,
-            required: "Duration is required",
+            required: t("cooking_form_validation_duration_required"),
           })}
           className="w-[80px] sm:w-full"
           error={!!errors.duration}
@@ -100,7 +110,7 @@ export const InformationRow = ({
           onClick={handleSubmit(updateRow)}
           size="small"
         >
-          Valider
+          {t("actions_validate")}
         </Button>
         <Button
           className="ml-0 block sm:ml-1 sm:inline-block"
@@ -111,7 +121,7 @@ export const InformationRow = ({
           size="small"
           variant="warning"
         >
-          Annuler
+          {t("actions_cancel")}
         </Button>
       </td>
     </tr>
@@ -128,7 +138,7 @@ export const InformationRow = ({
           onClick={() => setEditableMode(!editableMode)}
           size="small"
         >
-          Modifier
+          {t("actions_edit")}
         </Button>
         <Button
           className="ml-0 block sm:ml-1 sm:inline-block"
@@ -136,7 +146,7 @@ export const InformationRow = ({
           size="small"
           variant="danger"
         >
-          Supprimer
+          {t("actions_delete")}
         </Button>
       </td>
     </tr>
