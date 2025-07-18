@@ -23,6 +23,7 @@
       "**",
       "!**/node_modules/**",
       "!**/dist/**",
+      "!**/dist_dev/**",
       "!**/.husky/**",
       "!**/build/**",
       "!**/coverage/**",

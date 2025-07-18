@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button.tsx";
 import { Input } from "@/components/ui/Input.tsx";
 import { showToast } from "@/components/ui/ToastNotification.tsx";
@@ -13,6 +14,7 @@ export const TableRowCreationCooking = ({
   onAction,
   onCancel,
 }: TableRowCreationCookingProps) => {
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -31,7 +33,7 @@ export const TableRowCreationCooking = ({
     setDataToLocalStorage<ICooking[]>("cuissons", [...cookingList, newCuisson]);
     onAction(newCuisson);
     showToast(
-      `La cuisson '${cuissonState.name.trim()}' a été créée`,
+      t("messages_cooking_created", { name: cuissonState.name.trim() }),
       "success",
     );
   };
@@ -41,7 +43,9 @@ export const TableRowCreationCooking = ({
         <Input
           error={!!errors.name}
           type="text"
-          {...register("name", { required: "Name is required" })}
+          {...register("name", {
+            required: t("cooking_form_validation_name_required"),
+          })}
           aria-describedby={errors.name ? errors.name.message : undefined}
           aria-invalid={!!errors.name}
           className="w-[80px] sm:sm:w-full"
@@ -55,8 +59,11 @@ export const TableRowCreationCooking = ({
           error={!!errors.weight}
           type="number"
           {...register("weight", {
-            min: { message: "Weight must be positive", value: 1 },
-            required: "Weight is required",
+            min: {
+              message: t("cooking_form_validation_weight_positive"),
+              value: 1,
+            },
+            required: t("cooking_form_validation_weight_required"),
             valueAsNumber: true,
           })}
           className="w-[80px] sm:sm:w-full"
@@ -72,8 +79,11 @@ export const TableRowCreationCooking = ({
           error={!!errors.duration}
           type="number"
           {...register("duration", {
-            min: { message: "Duration must be positive", value: 1 },
-            required: "Duration is required",
+            min: {
+              message: t("cooking_form_validation_duration_positive"),
+              value: 1,
+            },
+            required: t("cooking_form_validation_duration_required"),
             valueAsNumber: true,
           })}
           className="w-[80px] sm:sm:w-full"
@@ -88,7 +98,7 @@ export const TableRowCreationCooking = ({
           onClick={handleSubmit(createCooking)}
           size="small"
         >
-          Ajouter
+          {t("actions_add")}
         </Button>
         <Button
           className="ml-0 block sm:ml-1 sm:inline-block"
@@ -97,7 +107,7 @@ export const TableRowCreationCooking = ({
           size="small"
           variant="danger"
         >
-          Annuler
+          {t("actions_cancel")}
         </Button>
       </td>
     </tr>
