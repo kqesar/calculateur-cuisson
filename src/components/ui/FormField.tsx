@@ -25,7 +25,7 @@ export const FormField = ({
   return (
     <div className={className}>
       <label
-        className="inline-block w-[20%] font-medium text-gray-700"
+        className="mb-2 block font-medium text-gray-700 sm:mb-0 sm:inline-block sm:w-[20%]"
         htmlFor={htmlFor}
       >
         {label}
@@ -35,7 +35,7 @@ export const FormField = ({
           </span>
         )}
       </label>
-      <div className="inline-block w-[75%]">
+      <div className="block sm:inline-block sm:w-[75%]">
         {children}
         {error && (
           <p
