@@ -107,27 +107,29 @@ export const InformationRow = ({
         />
       </td>
       <td>
-        <Button
-          className="mb-1 block w-full sm:mb-0 sm:inline-block sm:w-fit"
-          data-testid={`validate-${index}`}
-          disabled={!isValid}
-          onClick={handleSubmit(updateRow)}
-          size="small"
-        >
-          {t("actions_validate")}
-        </Button>
-        <Button
-          className="ml-0 block sm:ml-1 sm:inline-block"
-          data-testid={`cancel-edit-${index}`}
-          onClick={() => {
-            setEditableMode(!editableMode);
-            onUpdate();
-          }}
-          size="small"
-          variant="warning"
-        >
-          {t("actions_cancel")}
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:gap-1">
+          <Button
+            className="w-full sm:w-auto sm:flex-1"
+            data-testid={`validate-${index}`}
+            disabled={!isValid}
+            onClick={handleSubmit(updateRow)}
+            size="small"
+          >
+            {t("actions_validate")}
+          </Button>
+          <Button
+            className="w-full sm:w-auto sm:flex-1"
+            data-testid={`cancel-edit-${index}`}
+            onClick={() => {
+              setEditableMode(!editableMode);
+              onUpdate();
+            }}
+            size="small"
+            variant="warning"
+          >
+            {t("actions_cancel")}
+          </Button>
+        </div>
       </td>
     </tr>
   ) : (
@@ -138,23 +140,25 @@ export const InformationRow = ({
       <td className="w-[50px] p-2 sm:w-[25%]">{cuisson?.weight}</td>
       <td className="w-[50px] p-2 sm:w-[25%]">{cuisson?.duration}</td>
       <td>
-        <Button
-          className="mb-1 block w-full sm:mb-0 sm:inline-block sm:w-fit"
-          data-testid={`edit-${index}`}
-          onClick={() => setEditableMode(!editableMode)}
-          size="small"
-        >
-          {t("actions_edit")}
-        </Button>
-        <Button
-          className="ml-0 block sm:ml-1 sm:inline-block"
-          data-testid={`delete-${index}`}
-          onClick={() => deleteRow(index)}
-          size="small"
-          variant="danger"
-        >
-          {t("actions_delete")}
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:gap-1">
+          <Button
+            className="w-full sm:w-auto sm:flex-1"
+            data-testid={`edit-${index}`}
+            onClick={() => setEditableMode(!editableMode)}
+            size="small"
+          >
+            {t("actions_edit")}
+          </Button>
+          <Button
+            className="w-full sm:w-auto sm:flex-1"
+            data-testid={`delete-${index}`}
+            onClick={() => deleteRow(index)}
+            size="small"
+            variant="danger"
+          >
+            {t("actions_delete")}
+          </Button>
+        </div>
       </td>
     </tr>
   );
