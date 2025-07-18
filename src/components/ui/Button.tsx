@@ -27,6 +27,8 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   /** Size of the button */
   size?: ButtonSize;
+  /** Custom data-testid for testing */
+  "data-testid"?: string;
 };
 
 export const Button = ({
@@ -34,6 +36,7 @@ export const Button = ({
   size,
   className,
   variant,
+  "data-testid": dataTestId,
   ...attributes
 }: ButtonProps) => {
   const [cssVariant, setCssVariant] = useState("");
@@ -78,6 +81,7 @@ export const Button = ({
     <button
       {...attributes}
       className={`transform rounded font-bold transition duration-300 ease-in-out hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50 ${cssVariant} ${cssSize} ${className}`}
+      data-testid={dataTestId || "button"}
     >
       {children}
     </button>

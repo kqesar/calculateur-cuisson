@@ -76,6 +76,7 @@ export const InformationRow = ({
             required: t("cooking_form_validation_name_required"),
           })}
           className="w-[80px] sm:sm:w-full"
+          data-testid={`edit-name-${index}`}
           error={!!errors.name}
         />
       </td>
@@ -88,6 +89,7 @@ export const InformationRow = ({
             required: t("cooking_form_validation_weight_required"),
           })}
           className="w-[80px] sm:w-full"
+          data-testid={`edit-weight-${index}`}
           error={!!errors.weight}
         />
       </td>
@@ -100,12 +102,14 @@ export const InformationRow = ({
             required: t("cooking_form_validation_duration_required"),
           })}
           className="w-[80px] sm:w-full"
+          data-testid={`edit-duration-${index}`}
           error={!!errors.duration}
         />
       </td>
       <td>
         <Button
           className="mb-1 block w-full sm:mb-0 sm:inline-block sm:w-fit"
+          data-testid={`validate-${index}`}
           disabled={!isValid}
           onClick={handleSubmit(updateRow)}
           size="small"
@@ -114,6 +118,7 @@ export const InformationRow = ({
         </Button>
         <Button
           className="ml-0 block sm:ml-1 sm:inline-block"
+          data-testid={`cancel-edit-${index}`}
           onClick={() => {
             setEditableMode(!editableMode);
             onUpdate();
@@ -135,6 +140,7 @@ export const InformationRow = ({
       <td>
         <Button
           className="mb-1 block w-full sm:mb-0 sm:inline-block sm:w-fit"
+          data-testid={`edit-${index}`}
           onClick={() => setEditableMode(!editableMode)}
           size="small"
         >
@@ -142,6 +148,7 @@ export const InformationRow = ({
         </Button>
         <Button
           className="ml-0 block sm:ml-1 sm:inline-block"
+          data-testid={`delete-${index}`}
           onClick={() => deleteRow(index)}
           size="small"
           variant="danger"
