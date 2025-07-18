@@ -4,6 +4,7 @@
   "actions_cancel": "Annuler",
   "actions_delete": "Supprimer",
   "actions_edit": "Modifier",
+  "actions_title": "Actions",
   "actions_validate": "Valider",
   "app_title": "Calculateur cuisson",
   "cooking_calculation_cooking_weight": "Poids de la cuisson:",
@@ -20,6 +21,7 @@
   "cooking_settings_headers_type": "Type de cuisson",
   "cooking_settings_headers_weight": "Poids (kg)",
   "cooking_settings_title": "Paramétrage type de viande",
+  "language_selector_label": "Choisir la langue",
   "messages_cooking_created": "La cuisson '{{name}}' a été créée",
   "messages_cooking_deleted": "La cuisson '{{name}}' a été supprimée",
   "messages_cooking_updated": "La cuisson '{{name}}' a été mise à jour"
