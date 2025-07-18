@@ -91,24 +91,26 @@ export const TableRowCreationCooking = ({
         />
       </td>
       <td>
-        <Button
-          className="mb-1 block w-full sm:mb-0 sm:inline-block sm:w-fit"
-          data-testid="button-create"
-          disabled={!isValid}
-          onClick={handleSubmit(createCooking)}
-          size="small"
-        >
-          {t("actions_add")}
-        </Button>
-        <Button
-          className="ml-0 block sm:ml-1 sm:inline-block"
-          data-testid="button-cancel"
-          onClick={onCancel}
-          size="small"
-          variant="danger"
-        >
-          {t("actions_cancel")}
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:gap-1">
+          <Button
+            className="w-full sm:w-auto sm:flex-1"
+            data-testid="button-create"
+            disabled={!isValid}
+            onClick={handleSubmit(createCooking)}
+            size="small"
+          >
+            {t("actions_add")}
+          </Button>
+          <Button
+            className="w-full sm:w-auto sm:flex-1"
+            data-testid="button-cancel"
+            onClick={onCancel}
+            size="small"
+            variant="danger"
+          >
+            {t("actions_cancel")}
+          </Button>
+        </div>
       </td>
     </tr>
   );
