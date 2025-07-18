@@ -1,0 +1,58 @@
+import type { ICalculationHistory } from "@/interfaces";
+import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage";
+
+const HISTORY_STORAGE_KEY = "calculation_history";
+
+/**
+ * Retrieves the calculation history from local storage.
+ * @returns {ICalculationHistory[]} An array of calculation history items.
+ */
+export const getCalculationHistory = (): ICalculationHistory[] => {
+  const history =
+    getFromLocalStorage<ICalculationHistory[]>(HISTORY_STORAGE_KEY);
+  return history || [];
+};
+
+/**
+ * Saves a new calculation to the history.
+ * @param calculation - The calculation data to save
+ */
+export const saveCalculationToHistory = (
+  cookingType: string,
+  weight: number,
+  duration: number,
+): void => {
+  const history = getCalculationHistory();
+  const newCalculation: ICalculationHistory = {
+    calculatedAt: new Date(),
+    cookingType,
+    duration,
+    id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    weight,
+  };
+
+  // Add to beginning of array (most recent first)
+  const updatedHistory = [newCalculation, ...history];
+
+  // Keep only last 50 calculations to prevent storage bloat
+  const limitedHistory = updatedHistory.slice(0, 50);
+
+  setDataToLocalStorage(HISTORY_STORAGE_KEY, limitedHistory);
+};
+
+/**
+ * Removes a calculation from history by ID.
+ * @param id - The ID of the calculation to remove
+ */
+export const removeCalculationFromHistory = (id: string): void => {
+  const history = getCalculationHistory();
+  const filteredHistory = history.filter((calc) => calc.id !== id);
+  setDataToLocalStorage(HISTORY_STORAGE_KEY, filteredHistory);
+};
+
+/**
+ * Clears all calculation history.
+ */
+export const clearCalculationHistory = (): void => {
+  setDataToLocalStorage(HISTORY_STORAGE_KEY, []);
+};

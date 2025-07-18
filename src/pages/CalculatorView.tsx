@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CalculationHistory } from "@/components/CalculationHistory.tsx";
 import { InformationRow } from "@/components/InformationRow.tsx";
 import { LanguageSelector } from "@/components/LanguageSelector.tsx";
 import { TableRowCreationCooking } from "@/components/TableRowCreationCooking.tsx";
 import { Button } from "@/components/ui/Button.tsx";
 import { ToastNotification } from "@/components/ui/ToastNotification.tsx";
-import type { ICooking } from "@/interfaces";
+import type { ICalculationHistory, ICooking } from "@/interfaces";
+import { getCalculationHistory } from "@/store/useCalculationHistory.ts";
 import { getCookingList } from "@/store/useCookingList.ts";
 import { CookingCalculation } from "./CookingCalculation.tsx";
 
@@ -13,9 +15,18 @@ export const CalculatorView = () => {
   const { t } = useTranslation();
   const [createMode, setCreateMode] = useState(false);
   const [cookingList, setCookingList] = useState<ICooking[]>(getCookingList());
+  const [calculationHistory, setCalculationHistory] = useState<
+    ICalculationHistory[]
+  >(getCalculationHistory());
+
   useEffect(() => {
     setCookingList(getCookingList());
+    setCalculationHistory(getCalculationHistory());
   }, []);
+
+  const handleHistoryUpdate = () => {
+    setCalculationHistory(getCalculationHistory());
+  };
   return (
     <>
       <LanguageSelector />
@@ -96,6 +107,19 @@ export const CalculatorView = () => {
         {t("cooking_calculation_title")}
       </h3>
       <CookingCalculation cookingList={cookingList} />
+
+      <h3
+        className="my-4 px-4 font-bold text-lg sm:my-8 sm:px-8"
+        data-testid="calculation-history-title"
+      >
+        {t("history_title")}
+      </h3>
+      <div className="mx-4 sm:mx-8">
+        <CalculationHistory
+          history={calculationHistory}
+          onUpdate={handleHistoryUpdate}
+        />
+      </div>
     </>
   );
 };

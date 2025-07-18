@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AutocompleteSelect } from "@/components/ui/AutocompleteSelect.tsx";
+import { Button } from "@/components/ui/Button.tsx";
 import { FormField } from "@/components/ui/FormField.tsx";
 import { Input } from "@/components/ui/Input.tsx";
+import { showToast } from "@/components/ui/ToastNotification.tsx";
 import type { ICooking } from "@/interfaces";
 import { getTextCookingDuration } from "@/lib/duration";
+import { saveCalculationToHistory } from "@/store/useCalculationHistory.ts";
 import { getCookingTypeList } from "@/store/useCookingList.ts";
 
 type CookingCalculationProps = {
@@ -37,6 +40,16 @@ export const CookingCalculation = ({
     () => getTextCookingDuration(cookingDuration),
     [cookingDuration],
   );
+
+  const handleSaveCalculation = () => {
+    if (cookingType && cookingWeight > 0 && cookingDuration > 0) {
+      saveCalculationToHistory(cookingType, cookingWeight, cookingDuration);
+      showToast(
+        `Calcul sauvegardé: ${cookingType} ${cookingWeight}kg`,
+        "success",
+      );
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -78,17 +91,27 @@ export const CookingCalculation = ({
 
       {cookingWeight > 0 && cookingDuration > 0 && (
         <div className="mx-4 rounded-lg border border-amber-300 bg-amber-50 p-3 sm:mx-8 sm:p-4">
-          <div className="flex items-center">
-            <span className="mr-2 text-amber-600">⏱️</span>
-            <span
-              className="font-semibold text-sm text-amber-800 sm:text-base"
-              data-testid="cooking-result"
+          <div className="flex items-center justify-between">
+            <div className="flex items-center">
+              <span className="mr-2 text-amber-600">⏱️</span>
+              <span
+                className="font-semibold text-sm text-amber-800 sm:text-base"
+                data-testid="cooking-result"
+              >
+                {t("cooking_calculation_result", {
+                  cookingType,
+                  duration: displayCookingDuration,
+                })}
+              </span>
+            </div>
+            <Button
+              className="ml-3 text-xs px-2 py-1 sm:text-sm sm:px-3 sm:py-2"
+              data-testid="save-calculation-button"
+              onClick={handleSaveCalculation}
+              size="small"
             >
-              {t("cooking_calculation_result", {
-                cookingType,
-                duration: displayCookingDuration,
-              })}
-            </span>
+              💾 {t("history_save_calculation")}
+            </Button>
           </div>
         </div>
       )}
