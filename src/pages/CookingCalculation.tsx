@@ -39,52 +39,59 @@ export const CookingCalculation = ({
   );
 
   return (
-    <>
-      <div className="px-8">
+    <div className="space-y-4 sm:space-y-6">
+      <FormField
+        className="px-4 sm:px-8"
+        htmlFor="cooking-type"
+        label={t("cooking_calculation_meat_type")}
+        required
+      >
+        <AutocompleteSelect
+          data-testid="cooking-type-select"
+          id="cooking-type"
+          onChange={setCookingType}
+          options={cookingTypeList}
+          placeholder={t("cooking_calculation_select_meat_type")}
+          value={cookingType}
+        />
+      </FormField>
+
+      {cookingType !== "" && (
         <FormField
-          htmlFor="cooking-type"
-          label={t("cooking_calculation_meat_type")}
+          className="px-4 sm:px-8"
+          htmlFor="weight"
+          label={t("cooking_calculation_cooking_weight")}
           required
         >
-          <AutocompleteSelect
-            data-testid="cooking-type-select"
-            id="cooking-type"
-            onChange={setCookingType}
-            options={cookingTypeList}
-            placeholder={t("cooking_calculation_select_meat_type")}
-            value={cookingType}
+          <Input
+            data-testid="cooking-weight-input"
+            id="weight"
+            onChange={(event) => {
+              const weight = parseFloat(event.target.value.replace(",", "."));
+              setCookingWeight(weight);
+            }}
+            placeholder="Ex: 1.5"
+            type="number"
           />
         </FormField>
-      </div>
-      {cookingType !== "" && (
-        <div className="my-8 px-8">
-          <FormField
-            htmlFor="weight"
-            label={t("cooking_calculation_cooking_weight")}
-            required
-          >
-            <Input
-              data-testid="cooking-weight-input"
-              id="weight"
-              onChange={(event) => {
-                const weight = parseFloat(event.target.value.replace(",", "."));
-                setCookingWeight(weight);
-              }}
-              type="number"
-            />
-          </FormField>
-        </div>
       )}
+
       {cookingWeight > 0 && cookingDuration > 0 && (
-        <div className="my-4 rounded border border-amber-300 bg-amber-100 p-4 px-8">
-          <span className="font-bold text-lg" data-testid="cooking-result">
-            {t("cooking_calculation_result", {
-              cookingType,
-              duration: displayCookingDuration,
-            })}
-          </span>
+        <div className="mx-4 rounded-lg border border-amber-300 bg-amber-50 p-3 sm:mx-8 sm:p-4">
+          <div className="flex items-center">
+            <span className="mr-2 text-amber-600">⏱️</span>
+            <span
+              className="font-semibold text-sm text-amber-800 sm:text-base"
+              data-testid="cooking-result"
+            >
+              {t("cooking_calculation_result", {
+                cookingType,
+                duration: displayCookingDuration,
+              })}
+            </span>
+          </div>
         </div>
       )}
-    </>
+    </div>
   );
 };

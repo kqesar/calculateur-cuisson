@@ -106,9 +106,9 @@ export const AutocompleteSelect = ({
   }, []);
 
   const baseClasses =
-    "w-full rounded border bg-white px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200";
+    "w-full rounded-lg border bg-white px-3 py-2 text-sm transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 sm:text-base";
   const errorClasses = error
-    ? "border-red-500 focus:border-red-500"
+    ? "border-2 border-red-500 focus:border-red-500"
     : "border-gray-300 focus:border-blue-500";
 
   return (
@@ -164,13 +164,13 @@ export const AutocompleteSelect = ({
 
       {isOpen && (
         <ul
-          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded border border-gray-300 bg-white shadow-lg"
+          className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-gray-300 bg-white shadow-xl sm:max-h-60"
           data-testid={`${dataTestId}-list`}
           ref={listRef}
         >
           {filteredOptions.length === 0 ? (
             <li
-              className="px-3 py-2 text-gray-500"
+              className="px-3 py-2 text-sm text-gray-500 sm:text-base"
               data-testid={`${dataTestId}-no-results`}
             >
               Aucun résultat trouvé
@@ -178,7 +178,7 @@ export const AutocompleteSelect = ({
           ) : (
             filteredOptions.map((option, index) => (
               <li
-                className={`cursor-pointer px-3 py-2 hover:bg-blue-100 ${
+                className={`cursor-pointer px-3 py-2 text-sm transition-colors hover:bg-blue-100 sm:text-base ${
                   index === focusedIndex ? "bg-blue-100" : ""
                 } ${value === option ? "bg-blue-50 font-medium" : ""}`}
                 data-testid={`${dataTestId}-option-${index}`}
