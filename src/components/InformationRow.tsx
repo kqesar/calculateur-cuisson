@@ -69,18 +69,18 @@ export const InformationRow = ({
 
   return editableMode ? (
     <tr className={`${className}`}>
-      <td className="w-[25%] py-0.25 pl-1">
+      <td className="p-1 sm:p-2">
         <Input
           type="text"
           {...register("name", {
             required: t("cooking_form_validation_name_required"),
           })}
-          className="w-[80px] sm:sm:w-full"
+          className="w-full text-xs sm:text-sm"
           data-testid={`edit-name-${index}`}
           error={!!errors.name}
         />
       </td>
-      <td className="w-[50px] py-0.25 sm:w-[25%]">
+      <td className="p-1 sm:p-2">
         <Input
           min={1}
           type="number"
@@ -88,12 +88,12 @@ export const InformationRow = ({
             min: 1,
             required: t("cooking_form_validation_weight_required"),
           })}
-          className="w-[80px] sm:w-full"
+          className="w-full text-xs sm:text-sm"
           data-testid={`edit-weight-${index}`}
           error={!!errors.weight}
         />
       </td>
-      <td className="w-[50px] py-0.25 sm:w-[25%]">
+      <td className="p-1 sm:p-2">
         <Input
           min={1}
           type="number"
@@ -101,15 +101,15 @@ export const InformationRow = ({
             min: 1,
             required: t("cooking_form_validation_duration_required"),
           })}
-          className="w-[80px] sm:w-full"
+          className="w-full text-xs sm:text-sm"
           data-testid={`edit-duration-${index}`}
           error={!!errors.duration}
         />
       </td>
-      <td>
-        <div className="flex flex-col gap-2 sm:flex-row sm:gap-1">
+      <td className="p-1 sm:p-2">
+        <div className="flex flex-col gap-1 sm:flex-row sm:gap-1">
           <Button
-            className="w-full sm:w-auto sm:flex-1"
+            className="w-full px-1 py-1 text-xs sm:w-auto sm:flex-1 sm:px-2 sm:py-1 sm:text-sm"
             data-testid={`validate-${index}`}
             disabled={!isValid}
             onClick={handleSubmit(updateRow)}
@@ -118,7 +118,7 @@ export const InformationRow = ({
             {t("actions_validate")}
           </Button>
           <Button
-            className="w-full sm:w-auto sm:flex-1"
+            className="w-full px-1 py-1 text-xs sm:w-auto sm:flex-1 sm:px-2 sm:py-1 sm:text-sm"
             data-testid={`cancel-edit-${index}`}
             onClick={() => {
               setEditableMode(!editableMode);
@@ -136,13 +136,19 @@ export const InformationRow = ({
     <tr
       className={`transition duration-300 ease-in-out hover:bg-gray-200 ${className}`}
     >
-      <td className="w-[25%] p-2">{cuisson?.name}</td>
-      <td className="w-[50px] p-2 sm:w-[25%]">{cuisson?.weight}</td>
-      <td className="w-[50px] p-2 sm:w-[25%]">{cuisson?.duration}</td>
-      <td>
-        <div className="flex flex-col gap-2 sm:flex-row sm:gap-1">
+      <td className="p-1 text-xs truncate sm:p-2 sm:text-sm">
+        {cuisson?.name}
+      </td>
+      <td className="p-1 text-xs text-center sm:p-2 sm:text-sm">
+        {cuisson?.weight}
+      </td>
+      <td className="p-1 text-xs text-center sm:p-2 sm:text-sm">
+        {cuisson?.duration}
+      </td>
+      <td className="p-1 sm:p-2">
+        <div className="flex flex-col gap-1 sm:flex-row sm:gap-1">
           <Button
-            className="w-full sm:w-auto sm:flex-1"
+            className="w-full px-1 py-1 text-xs sm:w-auto sm:flex-1 sm:px-2 sm:py-1 sm:text-sm"
             data-testid={`edit-${index}`}
             onClick={() => setEditableMode(!editableMode)}
             size="small"
@@ -150,7 +156,7 @@ export const InformationRow = ({
             {t("actions_edit")}
           </Button>
           <Button
-            className="w-full sm:w-auto sm:flex-1"
+            className="w-full px-1 py-1 text-xs sm:w-auto sm:flex-1 sm:px-2 sm:py-1 sm:text-sm"
             data-testid={`delete-${index}`}
             onClick={() => deleteRow(index)}
             size="small"

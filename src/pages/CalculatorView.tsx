@@ -21,35 +21,35 @@ export const CalculatorView = () => {
       <LanguageSelector />
       <ToastNotification />
       <h1
-        className="my-8 text-center font-bold text-xl"
+        className="my-4 px-4 text-center font-bold text-lg sm:my-8 sm:text-xl"
         data-testid="app-title"
       >
         {t("app_title")}
       </h1>
       <h2
-        className="my-8 ml-8 font-bold text-xl"
+        className="my-4 px-4 font-bold text-lg sm:my-8 sm:ml-8 sm:text-xl"
         data-testid="cooking-settings-title"
       >
         {t("cooking_settings_title")}
       </h2>
-      <div className="overflow-x-auto">
+      <div className="w-full px-2 sm:px-0">
         <table
           aria-label={t("cooking_settings_title")}
-          className="mx-auto w-[90%] min-w-[600px]"
+          className="w-full table-fixed"
           data-testid="cooking-table"
         >
           <thead>
             <tr>
-              <th className="p-2 text-center text-sm uppercase underline sm:p-4 sm:text-base">
+              <th className="w-[30%] p-1 text-center text-xs uppercase underline sm:p-4 sm:text-base sm:w-[25%]">
                 {t("cooking_settings_headers_type")}
               </th>
-              <th className="p-2 text-center text-sm uppercase underline sm:p-4 sm:text-base">
+              <th className="w-[20%] p-1 text-center text-xs uppercase underline sm:p-4 sm:text-base sm:w-[25%]">
                 {t("cooking_settings_headers_weight")}
               </th>
-              <th className="p-2 text-center text-sm uppercase underline sm:p-4 sm:text-base">
+              <th className="w-[20%] p-1 text-center text-xs uppercase underline sm:p-4 sm:text-base sm:w-[25%]">
                 {t("cooking_settings_headers_duration")}
               </th>
-              <th className="p-2 text-center text-sm uppercase underline sm:p-4 sm:text-base">
+              <th className="w-[30%] p-1 text-center text-xs uppercase underline sm:p-4 sm:text-base sm:w-[25%]">
                 {t("actions_title", "Actions")}
               </th>
             </tr>
@@ -57,7 +57,7 @@ export const CalculatorView = () => {
           <tbody>
             {cookingList.map((cuisson, index) => (
               <InformationRow
-                className="odd:bg-gray-100 hover:bg-gray-200"
+                className="odd:bg-gray-100 hover:bg-gray-200 border-b border-gray-200"
                 cuisson={cuisson}
                 index={index}
                 key={`${cuisson.name}-${cuisson.weight}-${cuisson.duration}`}
@@ -78,10 +78,10 @@ export const CalculatorView = () => {
           </tbody>
         </table>
       </div>
-      <div className="w-[90%] justify-center">
+      <div className="w-full px-2 sm:px-0 sm:w-[90%] justify-center">
         {!createMode && (
           <Button
-            className="mx-auto block rounded-t-none"
+            className="mx-auto block rounded-t-none text-sm sm:text-base"
             data-testid="add-cooking-button"
             onClick={() => setCreateMode(true)}
           >
@@ -90,7 +90,7 @@ export const CalculatorView = () => {
         )}
       </div>
       <h3
-        className="my-8 px-8 font-bold text-lg"
+        className="my-4 px-4 font-bold text-lg sm:my-8 sm:px-8"
         data-testid="cooking-calculation-title"
       >
         {t("cooking_calculation_title")}
