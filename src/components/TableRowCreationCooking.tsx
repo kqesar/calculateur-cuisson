@@ -39,7 +39,7 @@ export const TableRowCreationCooking = ({
   };
   return (
     <tr>
-      <td>
+      <td className="p-1 sm:p-2">
         <Input
           error={!!errors.name}
           type="text"
@@ -48,11 +48,11 @@ export const TableRowCreationCooking = ({
           })}
           aria-describedby={errors.name ? errors.name.message : undefined}
           aria-invalid={!!errors.name}
-          className="w-[80px] sm:sm:w-full"
+          className="w-full text-xs sm:text-sm"
           data-testid="input-name"
         />
       </td>
-      <td>
+      <td className="p-1 sm:p-2">
         <Input
           aria-describedby={errors.weight ? errors.weight.message : undefined}
           aria-invalid={!!errors.weight}
@@ -66,11 +66,11 @@ export const TableRowCreationCooking = ({
             required: t("cooking_form_validation_weight_required"),
             valueAsNumber: true,
           })}
-          className="w-[80px] sm:sm:w-full"
+          className="w-full text-xs sm:text-sm"
           data-testid="input-weight"
         />
       </td>
-      <td>
+      <td className="p-1 sm:p-2">
         <Input
           aria-describedby={
             errors.duration ? errors.duration.message : undefined
@@ -86,14 +86,14 @@ export const TableRowCreationCooking = ({
             required: t("cooking_form_validation_duration_required"),
             valueAsNumber: true,
           })}
-          className="w-[80px] sm:sm:w-full"
+          className="w-full text-xs sm:text-sm"
           data-testid="input-duration"
         />
       </td>
-      <td>
-        <div className="flex flex-col gap-2 sm:flex-row sm:gap-1">
+      <td className="p-1 sm:p-2">
+        <div className="flex flex-col gap-1 sm:flex-row sm:gap-1">
           <Button
-            className="w-full sm:w-auto sm:flex-1"
+            className="w-full px-1 py-1 text-xs sm:w-auto sm:flex-1 sm:px-2 sm:py-1 sm:text-sm"
             data-testid="button-create"
             disabled={!isValid}
             onClick={handleSubmit(createCooking)}
@@ -102,7 +102,7 @@ export const TableRowCreationCooking = ({
             {t("actions_add")}
           </Button>
           <Button
-            className="w-full sm:w-auto sm:flex-1"
+            className="w-full px-1 py-1 text-xs sm:w-auto sm:flex-1 sm:px-2 sm:py-1 sm:text-sm"
             data-testid="button-cancel"
             onClick={onCancel}
             size="small"
