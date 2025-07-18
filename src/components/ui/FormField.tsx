@@ -17,7 +17,7 @@ export const FormField = ({
   required = false,
   error,
   helpText,
-  className = "my-4 px-4 sm:my-8 sm:px-8",
+  className = "my-3 px-4 sm:my-8 sm:px-8",
 }: FormFieldProps) => {
   const helpId = helpText ? `${htmlFor}-help` : undefined;
   const errorId = error ? `${htmlFor}-error` : undefined;
