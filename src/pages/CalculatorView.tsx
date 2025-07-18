@@ -20,11 +20,23 @@ export const CalculatorView = () => {
     <>
       <LanguageSelector />
       <ToastNotification />
-      <h1 className="my-8 text-center font-bold text-xl">{t("app_title")}</h1>
-      <h2 className="my-8 ml-8 font-bold text-xl">
+      <h1
+        className="my-8 text-center font-bold text-xl"
+        data-testid="app-title"
+      >
+        {t("app_title")}
+      </h1>
+      <h2
+        className="my-8 ml-8 font-bold text-xl"
+        data-testid="cooking-settings-title"
+      >
         {t("cooking_settings_title")}
       </h2>
-      <table className="mx-auto w-[90%]">
+      <table
+        aria-label={t("cooking_settings_title")}
+        className="mx-auto w-[90%]"
+        data-testid="cooking-table"
+      >
         <thead>
           <tr>
             <th className="p-4 text-center uppercase underline">
@@ -66,13 +78,17 @@ export const CalculatorView = () => {
         {!createMode && (
           <Button
             className="mx-auto block rounded-t-none"
+            data-testid="add-cooking-button"
             onClick={() => setCreateMode(true)}
           >
             {t("actions_add_cooking")}
           </Button>
         )}
       </div>
-      <h3 className="my-8 px-8 font-bold text-lg">
+      <h3
+        className="my-8 px-8 font-bold text-lg"
+        data-testid="cooking-calculation-title"
+      >
         {t("cooking_calculation_title")}
       </h3>
       <CookingCalculation cookingList={cookingList} />
