@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AutocompleteSelect } from "@/components/ui/AutocompleteSelect.tsx";
+import { FormField } from "@/components/ui/FormField.tsx";
 import { Input } from "@/components/ui/Input.tsx";
 import type { ICooking } from "@/interfaces";
 import { getTextCookingDuration } from "@/lib/duration";
@@ -39,43 +41,43 @@ export const CookingCalculation = ({
   return (
     <>
       <div className="px-8">
-        <label className="inline-block w-[20%]" htmlFor="cooking-type">
-          {t("cooking_calculation_meat_type")}
-        </label>
-        <select
-          className="rounded border border-gray-300 bg-white px-3 py-2 text-base"
-          id="cooking-type"
-          name="cooking-type"
-          onChange={(event) => {
-            setCookingType(event.target.value);
-          }}
+        <FormField
+          htmlFor="cooking-type"
+          label={t("cooking_calculation_meat_type")}
+          required
         >
-          <option value="">{t("cooking_calculation_select_meat_type")}</option>
-          {cookingTypeList.map((cookingType) => (
-            <option key={cookingType} value={cookingType}>
-              {cookingType}
-            </option>
-          ))}
-        </select>
+          <AutocompleteSelect
+            data-testid="cooking-type-select"
+            id="cooking-type"
+            onChange={setCookingType}
+            options={cookingTypeList}
+            placeholder={t("cooking_calculation_select_meat_type")}
+            value={cookingType}
+          />
+        </FormField>
       </div>
       {cookingType !== "" && (
         <div className="my-8 px-8">
-          <label className="inline-block w-[20%]" htmlFor="weight">
-            {t("cooking_calculation_cooking_weight")}
-          </label>
-          <Input
-            id="weight"
-            onChange={(event) => {
-              const weight = parseFloat(event.target.value.replace(",", "."));
-              setCookingWeight(weight);
-            }}
-            type="number"
-          />
+          <FormField
+            htmlFor="weight"
+            label={t("cooking_calculation_cooking_weight")}
+            required
+          >
+            <Input
+              data-testid="cooking-weight-input"
+              id="weight"
+              onChange={(event) => {
+                const weight = parseFloat(event.target.value.replace(",", "."));
+                setCookingWeight(weight);
+              }}
+              type="number"
+            />
+          </FormField>
         </div>
       )}
       {cookingWeight > 0 && cookingDuration > 0 && (
         <div className="my-4 rounded border border-amber-300 bg-amber-100 p-4 px-8">
-          <span className="font-bold text-lg">
+          <span className="font-bold text-lg" data-testid="cooking-result">
             {t("cooking_calculation_result", {
               cookingType,
               duration: displayCookingDuration,
