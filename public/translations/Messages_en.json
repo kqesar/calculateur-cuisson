@@ -4,6 +4,7 @@
   "actions_cancel": "Cancel",
   "actions_delete": "Delete",
   "actions_edit": "Edit",
+  "actions_title": "Actions",
   "actions_validate": "Validate",
   "app_title": "Cooking Calculator",
   "cooking_calculation_cooking_weight": "Cooking weight:",
@@ -20,6 +21,7 @@
   "cooking_settings_headers_type": "Cooking Type",
   "cooking_settings_headers_weight": "Weight (kg)",
   "cooking_settings_title": "Meat Type Settings",
+  "language_selector_label": "Choose language",
   "messages_cooking_created": "Cooking '{{name}}' has been created",
   "messages_cooking_deleted": "Cooking '{{name}}' has been deleted",
   "messages_cooking_updated": "Cooking '{{name}}' has been updated"

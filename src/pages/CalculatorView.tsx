@@ -32,48 +32,52 @@ export const CalculatorView = () => {
       >
         {t("cooking_settings_title")}
       </h2>
-      <table
-        aria-label={t("cooking_settings_title")}
-        className="mx-auto w-[90%]"
-        data-testid="cooking-table"
-      >
-        <thead>
-          <tr>
-            <th className="p-4 text-center uppercase underline">
-              {t("cooking_settings_headers_type")}
-            </th>
-            <th className="p-4 text-center uppercase underline">
-              {t("cooking_settings_headers_weight")}
-            </th>
-            <th className="p-4 text-center uppercase underline">
-              {t("cooking_settings_headers_duration")}
-            </th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {cookingList.map((cuisson, index) => (
-            <InformationRow
-              className="odd:bg-gray-100 hover:bg-gray-200"
-              cuisson={cuisson}
-              index={index}
-              key={`${cuisson.name}-${cuisson.weight}-${cuisson.duration}`}
-              onUpdate={() => {
-                setCookingList([...getCookingList()]);
-              }}
-            />
-          ))}
-          {createMode && (
-            <TableRowCreationCooking
-              onAction={(cuisson: ICooking) => {
-                setCreateMode(false);
-                cookingList.push(cuisson);
-              }}
-              onCancel={() => setCreateMode(false)}
-            />
-          )}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table
+          aria-label={t("cooking_settings_title")}
+          className="mx-auto w-[90%] min-w-[600px]"
+          data-testid="cooking-table"
+        >
+          <thead>
+            <tr>
+              <th className="p-2 text-center text-sm uppercase underline sm:p-4 sm:text-base">
+                {t("cooking_settings_headers_type")}
+              </th>
+              <th className="p-2 text-center text-sm uppercase underline sm:p-4 sm:text-base">
+                {t("cooking_settings_headers_weight")}
+              </th>
+              <th className="p-2 text-center text-sm uppercase underline sm:p-4 sm:text-base">
+                {t("cooking_settings_headers_duration")}
+              </th>
+              <th className="p-2 text-center text-sm uppercase underline sm:p-4 sm:text-base">
+                {t("actions_title", "Actions")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {cookingList.map((cuisson, index) => (
+              <InformationRow
+                className="odd:bg-gray-100 hover:bg-gray-200"
+                cuisson={cuisson}
+                index={index}
+                key={`${cuisson.name}-${cuisson.weight}-${cuisson.duration}`}
+                onUpdate={() => {
+                  setCookingList([...getCookingList()]);
+                }}
+              />
+            ))}
+            {createMode && (
+              <TableRowCreationCooking
+                onAction={(cuisson: ICooking) => {
+                  setCreateMode(false);
+                  cookingList.push(cuisson);
+                }}
+                onCancel={() => setCreateMode(false)}
+              />
+            )}
+          </tbody>
+        </table>
+      </div>
       <div className="w-[90%] justify-center">
         {!createMode && (
           <Button
