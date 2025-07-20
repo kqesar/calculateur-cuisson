@@ -5,12 +5,11 @@ import { CookingTimer } from "./CookingTimer";
 // Mock du hook useTimer
 const mockTimer = {
   pause: vi.fn(),
-  progress: 0,
   reset: vi.fn(),
   resume: vi.fn(),
   setDuration: vi.fn(),
   start: vi.fn(),
-  status: "idle" as const,
+  status: "idle" as "idle" | "running" | "paused" | "completed",
   stop: vi.fn(),
   timeRemaining: 1800, // 30 minutes
 };
@@ -24,9 +23,10 @@ vi.mock("@/lib/timerNotifications", () => ({
   useTimerNotifications: () => ({
     notifyCookingComplete: vi.fn(),
     notifyCookingWarning: vi.fn(),
-    playAlarmSound: vi.fn(),
+    playPersistentAlarm: vi.fn(),
     playTickSound: vi.fn(),
     requestPermission: vi.fn(),
+    stopPersistentAlarm: vi.fn(),
   }),
 }));
 
@@ -59,7 +59,6 @@ describe("CookingTimer", () => {
     // Reset mock timer state
     mockTimer.timeRemaining = 1800;
     mockTimer.status = "idle";
-    mockTimer.progress = 0;
   });
 
   it("should render timer with cooking information", () => {
@@ -169,13 +168,14 @@ describe("CookingTimer", () => {
     expect(mockTimer.reset).toHaveBeenCalledOnce();
   });
 
-  it("should display progress bar", () => {
-    mockTimer.progress = 25;
+  it("should show stop alarm button when completed", () => {
+    mockTimer.status = "completed";
+    mockTimer.timeRemaining = 0;
     render(<CookingTimer {...defaultProps} />);
 
-    const progressBar = screen.getByTestId("timer-progress");
-    expect(progressBar).toBeInTheDocument();
-    expect(progressBar).toHaveStyle({ width: "25%" });
+    const stopAlarmButton = screen.getByTestId("stop-alarm-button");
+    expect(stopAlarmButton).toBeInTheDocument();
+    expect(stopAlarmButton).toHaveTextContent("🔇 Arrêter l'alarme");
   });
 
   it("should show close button", () => {
@@ -247,20 +247,5 @@ describe("CookingTimer", () => {
 
     const timer = screen.getByTestId("cooking-timer");
     expect(timer).toHaveClass("custom-class");
-  });
-
-  it("should show development debug info in development mode", () => {
-    const originalEnv = process.env.NODE_ENV;
-    process.env.NODE_ENV = "development";
-
-    mockTimer.status = "running";
-    mockTimer.progress = 25;
-
-    render(<CookingTimer {...defaultProps} />);
-
-    expect(screen.getByText(/Status: running/)).toBeInTheDocument();
-    expect(screen.getByText(/Progress: 25%/)).toBeInTheDocument();
-
-    process.env.NODE_ENV = originalEnv;
   });
 });

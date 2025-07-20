@@ -172,7 +172,7 @@ export const CookingCalculation = ({
 
       {/* Minuterie */}
       {showTimer && (
-        <div className="mt-6">
+        <div className="mx-2 min-[400px]:mx-4 sm:mx-8 mt-6">
           <CookingTimer
             cookingType={cookingType}
             durationMinutes={cookingDuration}

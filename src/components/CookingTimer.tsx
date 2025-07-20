@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { showToast } from "@/components/ui/ToastNotification";
 import { useTimer } from "@/hooks/useTimer";
@@ -9,7 +8,6 @@ import {
   formatTime,
   formatTimeCompact,
   formatTimeReadable,
-  getProgressColor,
   getTimeColor,
 } from "@/lib/timerUtils";
 
@@ -26,12 +24,12 @@ export const CookingTimer = ({
   weight,
   className = "",
 }: CookingTimerProps) => {
-  const { t } = useTranslation();
   const [hasWarned, setHasWarned] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
 
   const {
-    playAlarmSound,
+    playPersistentAlarm,
+    stopPersistentAlarm,
     notifyCookingComplete,
     notifyCookingWarning,
     requestPermission,
@@ -39,10 +37,11 @@ export const CookingTimer = ({
 
   const totalSeconds = Math.round(durationMinutes * 60);
 
-  const { timeRemaining, status, progress, start, pause, resume, stop, reset } =
-    useTimer(totalSeconds, {
+  const { timeRemaining, status, start, pause, resume, stop, reset } = useTimer(
+    totalSeconds,
+    {
       onComplete: () => {
-        playAlarmSound();
+        playPersistentAlarm();
         notifyCookingComplete(
           cookingType,
           getTextCookingDuration(durationMinutes),
@@ -59,7 +58,8 @@ export const CookingTimer = ({
           notifyCookingWarning(formatTimeReadable(remaining));
         }
       },
-    });
+    },
+  );
 
   // Demander les permissions au montage
   useEffect(() => {
@@ -68,29 +68,36 @@ export const CookingTimer = ({
 
   const handleStart = () => {
     start();
-    showToast("⏱️ Minuterie démarrée", "info");
+    showToast("⏱️ Minuterie démarrée", "success");
   };
 
   const handlePause = () => {
     pause();
-    showToast("⏸️ Minuterie en pause", "info");
+    showToast("⏸️ Minuterie en pause", "success");
   };
 
   const handleResume = () => {
     resume();
-    showToast("▶️ Minuterie reprise", "info");
+    showToast("▶️ Minuterie reprise", "success");
   };
 
   const handleStop = () => {
     stop();
+    stopPersistentAlarm(); // Arrêter l'alarme si elle joue
     setHasWarned(false);
-    showToast("⏹️ Minuterie arrêtée", "info");
+    showToast("⏹️ Minuterie arrêtée", "success");
   };
 
   const handleReset = () => {
     reset();
+    stopPersistentAlarm(); // Arrêter l'alarme si elle joue
     setHasWarned(false);
-    showToast("🔄 Minuterie remise à zéro", "info");
+    showToast("🔄 Minuterie remise à zéro", "success");
+  };
+
+  const handleStopAlarm = () => {
+    stopPersistentAlarm();
+    showToast("🔇 Alarme arrêtée", "success");
   };
 
   const handleClose = () => {
@@ -112,9 +119,7 @@ export const CookingTimer = ({
     return null;
   }
 
-  const progressBarColor = getProgressColor(timeRemaining, totalSeconds);
   const timeColor = getTimeColor(timeRemaining, totalSeconds);
-  const isActive = status === "running" || status === "paused";
   const canStart = status === "idle" && timeRemaining > 0;
   const canPause = status === "running";
   const canResume = status === "paused";
@@ -178,23 +183,19 @@ export const CookingTimer = ({
         )}
       </div>
 
-      {/* Barre de progression */}
-      <div className="mb-4">
-        <div className="w-full bg-gray-200 rounded-full h-2 min-[400px]:h-3">
-          <div
-            className={`h-full rounded-full transition-all duration-300 ${progressBarColor}`}
-            data-testid="timer-progress"
-            style={{ width: `${progress}%` }}
-          />
+      {/* Bouton d'arrêt d'alarme si cuisson terminée */}
+      {status === "completed" && (
+        <div className="mb-4 text-center">
+          <Button
+            className="bg-red-500 hover:bg-red-600 text-white font-bold px-6 py-3 animate-pulse"
+            data-testid="stop-alarm-button"
+            onClick={handleStopAlarm}
+            size="medium"
+          >
+            🔇 Arrêter l'alarme
+          </Button>
         </div>
-        <div className="flex justify-between text-xs text-gray-500 mt-1">
-          <span>0%</span>
-          <span className="hidden min-[400px]:inline">
-            {Math.round(progress)}% terminé
-          </span>
-          <span>100%</span>
-        </div>
-      </div>
+      )}
 
       {/* Contrôles - Layout responsive */}
       <div className="space-y-2">
@@ -268,14 +269,6 @@ export const CookingTimer = ({
           </div>
         )}
       </div>
-
-      {/* Informations d'état pour debug en mode développement */}
-      {process.env.NODE_ENV === "development" && (
-        <div className="mt-4 p-2 bg-gray-100 rounded text-xs text-gray-600">
-          Status: {status} | Progress: {Math.round(progress)}% | Remaining:{" "}
-          {timeRemaining}s
-        </div>
-      )}
     </div>
   );
 };
