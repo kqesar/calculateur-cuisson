@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CookingTimer } from "@/components/CookingTimer.tsx";
 import { AutocompleteSelect } from "@/components/ui/AutocompleteSelect.tsx";
 import { Button } from "@/components/ui/Button.tsx";
 import { FormField } from "@/components/ui/FormField.tsx";
@@ -24,6 +25,7 @@ export const CookingCalculation = ({
   const [cookingWeight, setCookingWeight] = useState(0);
   const [cookingDuration, setCookingDuration] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
+  const [showTimer, setShowTimer] = useState(false);
 
   useEffect(() => {
     const cuisson = cookingList.find(
@@ -60,6 +62,14 @@ export const CookingCalculation = ({
       // Animation de feedback
       setTimeout(() => setIsSaving(false), 1000);
     }
+  };
+
+  const handleStartTimer = () => {
+    setShowTimer(true);
+    showToast(
+      "⏲️ Minuterie créée ! Vous pouvez maintenant la démarrer.",
+      "success",
+    );
   };
 
   return (
@@ -122,26 +132,52 @@ export const CookingCalculation = ({
                 </p>
               </div>
             </div>
-            <Button
-              className={`bg-green-600 hover:bg-green-700 text-white border-0 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 text-xs px-2 py-1 min-[400px]:px-3 min-[400px]:py-2 sm:text-sm sm:px-4 sm:py-2 flex items-center gap-1 min-[400px]:gap-2 ${
-                isSaving ? "animate-pulse bg-green-500" : ""
-              }`}
-              data-testid="save-calculation-button"
-              disabled={isSaving}
-              onClick={handleSaveCalculation}
-              size="small"
-            >
-              <span className="text-sm min-[400px]:text-base">
-                {isSaving ? "✅" : "💾"}
-              </span>
-              <span className="hidden min-[400px]:inline">
-                {isSaving ? "Sauvegardé!" : t("history_save_calculation")}
-              </span>
-              <span className="min-[400px]:hidden">
-                {isSaving ? "OK!" : "Sauver"}
-              </span>
-            </Button>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <Button
+                className={`bg-green-600 hover:bg-green-700 text-white border-0 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 text-xs px-2 py-1 min-[400px]:px-3 min-[400px]:py-2 sm:text-sm sm:px-4 sm:py-2 flex items-center gap-1 min-[400px]:gap-2 ${
+                  isSaving ? "animate-pulse bg-green-500" : ""
+                }`}
+                data-testid="save-calculation-button"
+                disabled={isSaving}
+                onClick={handleSaveCalculation}
+                size="small"
+              >
+                <span className="text-sm min-[400px]:text-base">
+                  {isSaving ? "✅" : "💾"}
+                </span>
+                <span className="hidden min-[400px]:inline">
+                  {isSaving ? "Sauvegardé!" : t("history_save_calculation")}
+                </span>
+                <span className="min-[400px]:hidden">
+                  {isSaving ? "OK!" : "Sauver"}
+                </span>
+              </Button>
+
+              <Button
+                className="bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 text-xs px-2 py-1 min-[400px]:px-3 min-[400px]:py-2 sm:text-sm sm:px-4 sm:py-2 flex items-center gap-1 min-[400px]:gap-2"
+                data-testid="start-timer-button"
+                onClick={handleStartTimer}
+                size="small"
+              >
+                <span className="text-sm min-[400px]:text-base">⏲️</span>
+                <span className="hidden min-[400px]:inline">
+                  Créer minuterie
+                </span>
+                <span className="min-[400px]:hidden">Timer</span>
+              </Button>
+            </div>
           </div>
+        </div>
+      )}
+
+      {/* Minuterie */}
+      {showTimer && (
+        <div className="mt-6">
+          <CookingTimer
+            cookingType={cookingType}
+            durationMinutes={cookingDuration}
+            weight={cookingWeight}
+          />
         </div>
       )}
     </div>
