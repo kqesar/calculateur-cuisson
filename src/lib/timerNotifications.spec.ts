@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  TimerNotificationService,
   timerNotificationService,
   useTimerNotifications,
 } from "./timerNotifications";
@@ -103,8 +104,66 @@ describe("timerNotifications", () => {
       expect(mockAudioContext.createOscillator).toHaveBeenCalledTimes(1);
     });
 
+    it("should play persistent alarm", async () => {
+      const setIntervalSpy = vi
+        .spyOn(global, "setInterval")
+        .mockImplementation(() => 1 as unknown as NodeJS.Timeout);
+
+      // Mock AudioContext constructor pour qu'il ne lance pas d'erreur
+      const workingAudioContext = {
+        close: vi.fn(), // Ajouter la méthode close
+        createGain: vi.fn().mockReturnValue({
+          connect: vi.fn(),
+          gain: { setValueAtTime: vi.fn() },
+        }),
+        createOscillator: vi.fn().mockReturnValue({
+          connect: vi.fn(),
+          frequency: { setValueAtTime: vi.fn(), value: 800 },
+          start: vi.fn(),
+          stop: vi.fn(),
+          type: "sine",
+        }),
+        currentTime: 0,
+        destination: {},
+      };
+
+      global.AudioContext = vi.fn().mockReturnValue(workingAudioContext);
+
+      // Créer une nouvelle instance du service pour s'assurer qu'elle utilise le nouveau mock
+      const freshService = new TimerNotificationService();
+
+      await freshService.playPersistentAlarm();
+
+      expect(global.AudioContext).toHaveBeenCalled();
+      expect(workingAudioContext.createOscillator).toHaveBeenCalled();
+      expect(setIntervalSpy).toHaveBeenCalled();
+
+      setIntervalSpy.mockRestore();
+      freshService.dispose();
+    });
+
+    it("should stop persistent alarm", () => {
+      const clearIntervalSpy = vi.spyOn(global, "clearInterval");
+
+      // D'abord, simuler qu'une alarme est en cours
+      const setIntervalSpy = vi
+        .spyOn(global, "setInterval")
+        .mockImplementation(() => 1 as unknown as NodeJS.Timeout);
+      timerNotificationService.playPersistentAlarm(); // Démarrer l'alarme
+
+      timerNotificationService.stopPersistentAlarm();
+
+      expect(clearIntervalSpy).toHaveBeenCalled();
+
+      clearIntervalSpy.mockRestore();
+      setIntervalSpy.mockRestore();
+    });
+
     it("should notify cooking complete", () => {
-      const playAlarmSpy = vi.spyOn(timerNotificationService, "playAlarmSound");
+      const playPersistentAlarmSpy = vi.spyOn(
+        timerNotificationService,
+        "playPersistentAlarm",
+      );
       const showNotificationSpy = vi.spyOn(
         timerNotificationService,
         "showNotification",
@@ -112,7 +171,7 @@ describe("timerNotifications", () => {
 
       timerNotificationService.notifyCookingComplete("Poulet", "30 minutes");
 
-      expect(playAlarmSpy).toHaveBeenCalled();
+      expect(playPersistentAlarmSpy).toHaveBeenCalled();
       expect(showNotificationSpy).toHaveBeenCalledWith({
         body: "Votre Poulet est prêt après 30 minutes de cuisson.",
         requireInteraction: true,
@@ -205,12 +264,16 @@ describe("timerNotifications", () => {
 
       expect(notifications).toHaveProperty("playAlarmSound");
       expect(notifications).toHaveProperty("playTickSound");
+      expect(notifications).toHaveProperty("playPersistentAlarm");
+      expect(notifications).toHaveProperty("stopPersistentAlarm");
       expect(notifications).toHaveProperty("notifyCookingComplete");
       expect(notifications).toHaveProperty("notifyCookingWarning");
       expect(notifications).toHaveProperty("requestPermission");
 
       expect(typeof notifications.playAlarmSound).toBe("function");
       expect(typeof notifications.playTickSound).toBe("function");
+      expect(typeof notifications.playPersistentAlarm).toBe("function");
+      expect(typeof notifications.stopPersistentAlarm).toBe("function");
       expect(typeof notifications.notifyCookingComplete).toBe("function");
       expect(typeof notifications.notifyCookingWarning).toBe("function");
       expect(typeof notifications.requestPermission).toBe("function");
