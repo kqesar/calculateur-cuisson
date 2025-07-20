@@ -7,6 +7,16 @@ import { CalculatorView } from "./CalculatorView";
 // Mock des modules
 vi.mock("@/store/useCookingList");
 
+// Mock de react-i18next
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    i18n: {
+      changeLanguage: () => new Promise(() => {}),
+    },
+    t: (key: string) => key,
+  }),
+}));
+
 // Mock components to simplify testing
 vi.mock("@/components/InformationRow", () => ({
   InformationRow: () => (
@@ -45,25 +55,31 @@ describe("CalculatorView", () => {
 
   it("should render main title", () => {
     render(<CalculatorView />);
-    expect(screen.getByText("Calculateur cuisson")).toBeInTheDocument();
+    expect(screen.getByText("app_title")).toBeInTheDocument();
   });
 
   it("should render section headers", () => {
     render(<CalculatorView />);
-    expect(screen.getByText("Paramétrage type de viande")).toBeInTheDocument();
-    expect(screen.getByText("Calcul de la cuisson")).toBeInTheDocument();
+    expect(screen.getByText("cooking_settings_title")).toBeInTheDocument();
+    expect(screen.getByText("cooking_calculation_title")).toBeInTheDocument();
   });
 
   it("should render table headers", () => {
     render(<CalculatorView />);
-    expect(screen.getByText("Type de cuisson")).toBeInTheDocument();
-    expect(screen.getByText("Poids (kg)")).toBeInTheDocument();
-    expect(screen.getByText("Durée (min)")).toBeInTheDocument();
+    expect(
+      screen.getByText("cooking_settings_headers_type"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("cooking_settings_headers_weight"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("cooking_settings_headers_duration"),
+    ).toBeInTheDocument();
   });
 
   it("should render add button", () => {
     render(<CalculatorView />);
-    expect(screen.getByText("Ajout cuisson")).toBeInTheDocument();
+    expect(screen.getByText("actions_add_cooking")).toBeInTheDocument();
   });
 
   it("should render toast notification", () => {
@@ -84,21 +100,21 @@ describe("CalculatorView", () => {
     expect(screen.queryByTestId("creation-row")).not.toBeInTheDocument();
 
     // Cliquer sur le bouton d'ajout pour activer le mode création
-    const addButton = screen.getByText("Ajout cuisson");
+    const addButton = screen.getByText("actions_add_cooking");
     fireEvent.click(addButton);
 
     // Le formulaire de création devrait maintenant être visible
     expect(screen.getByTestId("creation-row")).toBeInTheDocument();
 
     // Le bouton d'ajout ne devrait plus être visible
-    expect(screen.queryByText("Ajout cuisson")).not.toBeInTheDocument();
+    expect(screen.queryByText("actions_add_cooking")).not.toBeInTheDocument();
   });
 
   it("should handle cooking creation with onAction callback", () => {
     render(<CalculatorView />);
 
     // Activer le mode création
-    const addButton = screen.getByText("Ajout cuisson");
+    const addButton = screen.getByText("actions_add_cooking");
     fireEvent.click(addButton);
 
     // Simuler l'action de création en appelant la fonction onAction
@@ -110,7 +126,7 @@ describe("CalculatorView", () => {
     render(<CalculatorView />);
 
     // Activer le mode création
-    const addButton = screen.getByText("Ajout cuisson");
+    const addButton = screen.getByText("actions_add_cooking");
     fireEvent.click(addButton);
 
     // Vérifier que le mode création est actif
@@ -145,7 +161,7 @@ describe("CalculatorView", () => {
     expect(screen.queryByTestId("information-row")).not.toBeInTheDocument();
 
     // Mais le bouton d'ajout devrait toujours être là
-    expect(screen.getByText("Ajout cuisson")).toBeInTheDocument();
+    expect(screen.getByText("actions_add_cooking")).toBeInTheDocument();
   });
 
   it("should generate unique keys for cooking items", () => {
@@ -176,11 +192,11 @@ describe("CalculatorView", () => {
     render(<CalculatorView />);
 
     // Activer le mode création
-    const addButton = screen.getByText("Ajout cuisson");
+    const addButton = screen.getByText("actions_add_cooking");
     fireEvent.click(addButton);
 
     // Le bouton d'ajout ne devrait plus être visible en mode création
-    expect(screen.queryByText("Ajout cuisson")).not.toBeInTheDocument();
+    expect(screen.queryByText("actions_add_cooking")).not.toBeInTheDocument();
   });
 
   // Test pour le callback onUpdate
