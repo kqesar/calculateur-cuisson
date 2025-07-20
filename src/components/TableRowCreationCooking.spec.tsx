@@ -13,6 +13,16 @@ vi.mock("@/components/ui/ToastNotification", () => ({
   showToast: vi.fn(),
 }));
 
+// Mock de react-i18next
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    i18n: {
+      changeLanguage: () => new Promise(() => {}),
+    },
+    t: (key: string) => key,
+  }),
+}));
+
 const defaultProps = {
   onAction: vi.fn(),
   onAdd: vi.fn(),
@@ -48,13 +58,13 @@ describe("TableRowCreationCooking", () => {
   it("should render the add button", () => {
     renderTableRowCreationCooking();
 
-    expect(screen.getByText("Ajouter")).toBeInTheDocument();
+    expect(screen.getByText("actions_add")).toBeInTheDocument();
   });
 
   it("should render cancel button", () => {
     renderTableRowCreationCooking();
 
-    expect(screen.getByText("Annuler")).toBeInTheDocument();
+    expect(screen.getByText("actions_cancel")).toBeInTheDocument();
   });
 
   // Tests d'interaction avec les inputs
@@ -89,7 +99,7 @@ describe("TableRowCreationCooking", () => {
   it("should have add button disabled when form is empty", () => {
     renderTableRowCreationCooking();
 
-    const addButton = screen.getByText("Ajouter");
+    const addButton = screen.getByText("actions_add");
     expect(addButton).toBeDisabled();
   });
 
@@ -104,7 +114,7 @@ describe("TableRowCreationCooking", () => {
     fireEvent.change(weightInput, { target: { value: "1000" } });
     fireEvent.change(durationInput, { target: { value: "60" } });
 
-    const addButton = screen.getByText("Ajouter");
+    const addButton = screen.getByText("actions_add");
 
     // Attendre que la validation se termine
     await waitFor(() => {
@@ -116,7 +126,7 @@ describe("TableRowCreationCooking", () => {
   it("should call onCancel when cancel button is clicked", () => {
     renderTableRowCreationCooking();
 
-    const cancelButton = screen.getByText("Annuler");
+    const cancelButton = screen.getByText("actions_cancel");
     fireEvent.click(cancelButton);
 
     expect(defaultProps.onCancel).toHaveBeenCalled();
@@ -147,7 +157,7 @@ describe("TableRowCreationCooking", () => {
     fireEvent.change(weightInput, { target: { value: "1500" } });
     fireEvent.change(durationInput, { target: { value: "60" } });
 
-    const addButton = screen.getByText("Ajouter");
+    const addButton = screen.getByText("actions_add");
 
     // Attendre que le bouton soit activé
     await waitFor(() => {
@@ -179,7 +189,7 @@ describe("TableRowCreationCooking", () => {
     fireEvent.change(weightInput, { target: { value: "1000" } });
     fireEvent.change(durationInput, { target: { value: "60" } });
 
-    const addButton = screen.getByText("Ajouter");
+    const addButton = screen.getByText("actions_add");
 
     // Attendre que le bouton soit activé
     await waitFor(() => {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ICooking } from "@/interfaces";
 import * as storage from "@/lib/storage";
@@ -14,6 +14,16 @@ vi.mock("@/components/ui/ToastNotification", () => ({
   showToast: vi.fn(),
   useToast: () => ({
     showToast: vi.fn(),
+  }),
+}));
+
+// Mock de react-i18next
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    i18n: {
+      changeLanguage: () => new Promise(() => {}),
+    },
+    t: (key: string) => key,
   }),
 }));
 
@@ -56,8 +66,8 @@ describe("InformationRow", () => {
 
   it("should render action buttons", () => {
     renderInformationRow();
-    expect(screen.getByText("Modifier")).toBeInTheDocument();
-    expect(screen.getByText("Supprimer")).toBeInTheDocument();
+    expect(screen.getByText("actions_edit")).toBeInTheDocument();
+    expect(screen.getByText("actions_delete")).toBeInTheDocument();
   });
 
   it("should apply custom className", () => {
@@ -70,8 +80,10 @@ describe("InformationRow", () => {
   it("should enter edit mode when edit button is clicked", () => {
     renderInformationRow();
 
-    const editButton = screen.getByText("Modifier");
-    fireEvent.click(editButton);
+    const editButton = screen.getByText("actions_edit");
+    act(() => {
+      fireEvent.click(editButton);
+    });
 
     // En mode édition, on devrait voir des inputs
     expect(screen.getByDisplayValue("Poulet rôti")).toBeInTheDocument();
@@ -82,23 +94,29 @@ describe("InformationRow", () => {
   it("should show save and cancel buttons in edit mode", () => {
     renderInformationRow();
 
-    const editButton = screen.getByText("Modifier");
-    fireEvent.click(editButton);
+    const editButton = screen.getByText("actions_edit");
+    act(() => {
+      fireEvent.click(editButton);
+    });
 
-    expect(screen.getByText("Valider")).toBeInTheDocument();
-    expect(screen.getByText("Annuler")).toBeInTheDocument();
+    expect(screen.getByText("actions_validate")).toBeInTheDocument();
+    expect(screen.getByText("actions_cancel")).toBeInTheDocument();
   });
 
   it("should exit edit mode when cancel button is clicked", () => {
     renderInformationRow();
 
     // Entrer en mode édition
-    const editButton = screen.getByText("Modifier");
-    fireEvent.click(editButton);
+    const editButton = screen.getByText("actions_edit");
+    act(() => {
+      fireEvent.click(editButton);
+    });
 
     // Annuler
-    const cancelButton = screen.getByText("Annuler");
-    fireEvent.click(cancelButton);
+    const cancelButton = screen.getByText("actions_cancel");
+    act(() => {
+      fireEvent.click(cancelButton);
+    });
 
     // Retour en mode lecture
     expect(screen.getByText("Poulet rôti")).toBeInTheDocument();
@@ -113,8 +131,10 @@ describe("InformationRow", () => {
     const mockOnUpdate = vi.fn();
     renderInformationRow({ ...defaultProps, onUpdate: mockOnUpdate });
 
-    const deleteButton = screen.getByText("Supprimer");
-    fireEvent.click(deleteButton);
+    const deleteButton = screen.getByText("actions_delete");
+    act(() => {
+      fireEvent.click(deleteButton);
+    });
 
     expect(storage.setDataToLocalStorage).toHaveBeenCalled();
     expect(mockOnUpdate).toHaveBeenCalled();
@@ -125,15 +145,19 @@ describe("InformationRow", () => {
     renderInformationRow();
 
     // Entrer en mode édition
-    const editButton = screen.getByText("Modifier");
-    fireEvent.click(editButton);
+    const editButton = screen.getByText("actions_edit");
+    act(() => {
+      fireEvent.click(editButton);
+    });
 
     // Vider les champs
     const nameInput = screen.getByDisplayValue("Poulet rôti");
-    fireEvent.change(nameInput, { target: { value: "" } });
+    act(() => {
+      fireEvent.change(nameInput, { target: { value: "" } });
+    });
 
     // Le bouton Valider devrait être désactivé
-    const validateButton = screen.getByText("Valider");
+    const validateButton = screen.getByText("actions_validate");
     expect(validateButton).toBeDisabled();
   });
 
@@ -144,8 +168,10 @@ describe("InformationRow", () => {
     const mockOnUpdate = vi.fn();
     renderInformationRow({ ...defaultProps, onUpdate: mockOnUpdate });
 
-    const deleteButton = screen.getByText("Supprimer");
-    fireEvent.click(deleteButton);
+    const deleteButton = screen.getByText("actions_delete");
+    act(() => {
+      fireEvent.click(deleteButton);
+    });
 
     expect(storage.setDataToLocalStorage).toHaveBeenCalled();
     expect(mockOnUpdate).toHaveBeenCalled();
