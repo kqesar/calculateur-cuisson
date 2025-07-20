@@ -57,3 +57,13 @@ export const removeCalculationFromHistory = (id: string): void => {
 export const clearCalculationHistory = (): void => {
   setDataToLocalStorage(HISTORY_STORAGE_KEY, []);
 };
+
+/**
+ * Removes multiple calculations from history by their IDs.
+ * @param ids - Array of calculation IDs to remove
+ */
+export const removeMultipleCalculationsFromHistory = (ids: string[]): void => {
+  const history = getCalculationHistory();
+  const filteredHistory = history.filter((calc) => !ids.includes(calc.id));
+  setDataToLocalStorage(HISTORY_STORAGE_KEY, filteredHistory);
+};
