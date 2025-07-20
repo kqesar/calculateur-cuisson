@@ -21,7 +21,7 @@ describe("useCalculationHistory", () => {
     it("returns calculation history from localStorage if data exists", () => {
       const mockData = [
         {
-          calculatedAt: new Date("2024-01-01"),
+          calculatedAt: "2024-01-01T00:00:00.000Z",
           cookingType: "Poulet",
           duration: 90,
           id: "1",
@@ -47,7 +47,7 @@ describe("useCalculationHistory", () => {
     it("saves a new calculation to history", () => {
       const existingHistory = [
         {
-          calculatedAt: new Date("2024-01-01"),
+          calculatedAt: "2024-01-01T00:00:00.000Z",
           cookingType: "Boeuf",
           duration: 120,
           id: "1",
@@ -74,7 +74,7 @@ describe("useCalculationHistory", () => {
 
     it("limits history to 50 items", () => {
       const existingHistory = Array.from({ length: 50 }, (_, i) => ({
-        calculatedAt: new Date(),
+        calculatedAt: "2024-01-01T00:00:00.000Z",
         cookingType: "Test",
         duration: 60,
         id: `${i}`,
@@ -94,14 +94,14 @@ describe("useCalculationHistory", () => {
     it("removes calculation by id", () => {
       const existingHistory = [
         {
-          calculatedAt: new Date(),
+          calculatedAt: "2024-01-01T00:00:00.000Z",
           cookingType: "Poulet",
           duration: 90,
           id: "1",
           weight: 1.5,
         },
         {
-          calculatedAt: new Date(),
+          calculatedAt: "2024-01-01T00:00:00.000Z",
           cookingType: "Boeuf",
           duration: 120,
           id: "2",

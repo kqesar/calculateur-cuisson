@@ -13,17 +13,30 @@ vi.mock("@/store/useCalculationHistory", () => ({
   clearCalculationHistory: vi.fn(),
   removeCalculationFromHistory: vi.fn(),
 }));
+vi.mock("@/components/ui/DateDisplay", () => ({
+  DateDisplay: ({
+    date,
+    "data-testid": testId,
+  }: {
+    date: Date | string;
+    "data-testid": string;
+  }) => (
+    <span data-testid={testId}>
+      {typeof date === "string" ? date : date.toISOString()}
+    </span>
+  ),
+}));
 
 const mockHistory: ICalculationHistory[] = [
   {
-    calculatedAt: new Date("2024-01-01T12:00:00"),
+    calculatedAt: "2024-01-01T12:00:00.000Z",
     cookingType: "Poulet",
     duration: 90,
     id: "1",
     weight: 1.5,
   },
   {
-    calculatedAt: new Date("2024-01-02T14:00:00"),
+    calculatedAt: "2024-01-02T14:00:00.000Z",
     cookingType: "Boeuf",
     duration: 120,
     id: "2",
@@ -44,17 +57,19 @@ describe("CalculationHistory", () => {
   it("should render empty state when no history", () => {
     render(<CalculationHistory history={[]} onUpdate={vi.fn()} />);
 
-    expect(screen.getByText("Aucun calcul sauvegardé")).toBeInTheDocument();
+    expect(screen.getByText("history_empty")).toBeInTheDocument();
   });
 
   it("should render history items", () => {
     render(<CalculationHistory {...defaultProps} />);
 
-    expect(screen.getByText("Historique des calculs (2)")).toBeInTheDocument();
-    expect(screen.getByText("Poulet - 1.5kg")).toBeInTheDocument();
-    expect(screen.getByText("Boeuf - 2kg")).toBeInTheDocument();
-    expect(screen.getByText("Durée: 90 minutes")).toBeInTheDocument();
-    expect(screen.getByText("Durée: 120 minutes")).toBeInTheDocument();
+    expect(screen.getByText("history_title")).toBeInTheDocument();
+    expect(screen.getByTestId("history-item-1")).toBeInTheDocument();
+    expect(screen.getByTestId("history-item-2")).toBeInTheDocument();
+    expect(screen.getByText("Poulet")).toBeInTheDocument();
+    expect(screen.getByText("Boeuf")).toBeInTheDocument();
+    expect(screen.getByText("1.5kg")).toBeInTheDocument();
+    expect(screen.getByText("2kg")).toBeInTheDocument();
   });
 
   it("should have clear history button", () => {
@@ -62,7 +77,7 @@ describe("CalculationHistory", () => {
 
     const clearButton = screen.getByTestId("clear-history-button");
     expect(clearButton).toBeInTheDocument();
-    expect(clearButton).toHaveTextContent("Vider l'historique");
+    expect(clearButton).toHaveTextContent("history_clear_all");
   });
 
   it("should have delete buttons for each item", () => {
@@ -70,6 +85,13 @@ describe("CalculationHistory", () => {
 
     expect(screen.getByTestId("delete-calculation-1")).toBeInTheDocument();
     expect(screen.getByTestId("delete-calculation-2")).toBeInTheDocument();
+  });
+
+  it("should display formatted dates", () => {
+    render(<CalculationHistory {...defaultProps} />);
+
+    expect(screen.getByTestId("calculation-date-1")).toBeInTheDocument();
+    expect(screen.getByTestId("calculation-date-2")).toBeInTheDocument();
   });
 
   it("should call onUpdate when deleting an item", async () => {
