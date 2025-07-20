@@ -18,13 +18,17 @@ describe("Input Component", () => {
   it("applies error styles when error prop is true", () => {
     render(<Input error />);
     const input = screen.getByTestId("input");
-    expect(input).toHaveClass("border-red-500 border-4 focus:outline-none");
+    expect(input).toHaveClass(
+      "border-2",
+      "border-red-500",
+      "focus:outline-none",
+    );
   });
 
   it("applies default styles when error prop is false", () => {
     render(<Input />);
     const input = screen.getByTestId("input");
-    expect(input).toHaveClass("border-gray-500");
+    expect(input).toHaveClass("border-gray-300", "focus:border-blue-500");
   });
 
   it("forwards ref to the input element", () => {

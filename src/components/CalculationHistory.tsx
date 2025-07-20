@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
+import { DateDisplay } from "@/components/ui/DateDisplay";
 import type { ICalculationHistory } from "@/interfaces";
 import { getTextCookingDuration } from "@/lib/duration";
 import {
@@ -27,10 +28,6 @@ export const CalculationHistory = ({
   const handleClearHistory = () => {
     clearCalculationHistory();
     onUpdate();
-  };
-
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleString();
   };
 
   if (history.length === 0) {
@@ -106,7 +103,12 @@ export const CalculationHistory = ({
 
                 <div className="text-xs text-gray-500 flex items-center gap-1">
                   <span>📅</span>
-                  <span>{formatDate(calculation.calculatedAt)}</span>
+                  <DateDisplay
+                    data-testid={`calculation-date-${calculation.id}`}
+                    date={calculation.calculatedAt}
+                    format="calculation"
+                    showTooltip={true}
+                  />
                 </div>
               </div>
 

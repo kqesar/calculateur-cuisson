@@ -3,5 +3,5 @@ export interface ICalculationHistory {
   cookingType: string;
   weight: number;
   duration: number;
-  calculatedAt: Date;
+  calculatedAt: string; // ISO string for better storage and serialization
 }

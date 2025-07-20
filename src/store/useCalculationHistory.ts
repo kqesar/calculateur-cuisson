@@ -1,4 +1,5 @@
 import type { ICalculationHistory } from "@/interfaces";
+import { dateToStorageString, generateTimestampId } from "@/lib/dateUtils";
 import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage";
 
 const HISTORY_STORAGE_KEY = "calculation_history";
@@ -24,10 +25,10 @@ export const saveCalculationToHistory = (
 ): void => {
   const history = getCalculationHistory();
   const newCalculation: ICalculationHistory = {
-    calculatedAt: new Date(),
+    calculatedAt: dateToStorageString(new Date()),
     cookingType,
     duration,
-    id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    id: generateTimestampId(),
     weight,
   };
 
