@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.1.1/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.1.3/schema.json",
   "assist": {
     "actions": {
       "source": {
@@ -24,6 +24,7 @@
       "!**/node_modules/**",
       "!**/dist/**",
       "!**/dist_dev/**",
+      "!**/dev-dist/**",
       "!**/.husky/**",
       "!**/build/**",
       "!**/coverage/**",

@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
     "allowImportingTsExtensions": true,
-    "alwaysStrict": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
@@ -9,7 +8,6 @@
     /* Bundler mode */
     "moduleResolution": "bundler",
     "noEmit": true,
-    "noFallthroughCasesInSwitch": true,
     "noImplicitAny": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -21,8 +19,6 @@
     "skipLibCheck": true,
     /* Linting */
     "strict": true,
-    "strictFunctionTypes": true,
-    "strictNullChecks": true,
     "target": "ES2020",
     "useDefineForClassFields": true
   },

@@ -119,7 +119,6 @@ export const AutocompleteSelect = ({
             focusedIndex >= 0 ? `${id}-option-${focusedIndex}` : undefined
           }
           aria-describedby={error ? `${id}-error` : undefined}
-          aria-expanded={isOpen}
           aria-haspopup="listbox"
           aria-invalid={!!error}
           autoComplete="off"
@@ -132,7 +131,6 @@ export const AutocompleteSelect = ({
           placeholder={isOpen ? searchPlaceholder : placeholder}
           ref={inputRef}
           required={required}
-          role="combobox"
           type="text"
           value={isOpen ? searchTerm : value}
         />

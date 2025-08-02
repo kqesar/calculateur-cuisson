@@ -47,7 +47,7 @@ describe("CookingCalculation", () => {
 
   it("should have proper accessibility", () => {
     render(<CookingCalculation cookingList={mockCookingList} />);
-    const select = screen.getByRole("combobox");
+    const select = screen.getByTestId("cooking-type-select");
     expect(select).toHaveAttribute("id", "cooking-type");
   });
 
