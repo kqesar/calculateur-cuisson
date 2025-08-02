@@ -46,7 +46,12 @@ export class TimerNotificationService {
     try {
       if (!this.audioContext) {
         this.audioContext = new (
-          window.AudioContext || (window as any).webkitAudioContext
+          window.AudioContext ||
+          (
+            window as typeof window & {
+              webkitAudioContext: typeof AudioContext;
+            }
+          ).webkitAudioContext
         )();
       }
 
@@ -169,9 +174,7 @@ export class TimerNotificationService {
     if (this.oscillator) {
       try {
         this.oscillator.stop();
-      } catch (error) {
-        // Oscillateur déjà arrêté
-      }
+      } catch (_error) {}
       this.oscillator = null;
     }
 
