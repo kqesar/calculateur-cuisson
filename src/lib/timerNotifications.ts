@@ -10,6 +10,13 @@ interface TimerNotificationOptions {
   requireInteraction?: boolean;
 }
 
+// Extension du type Window pour WebKit AudioContext
+declare global {
+  interface Window {
+    webkitAudioContext?: typeof AudioContext;
+  }
+}
+
 export class TimerNotificationService {
   private audioContext: AudioContext | null = null;
   private hasPermission = false;
@@ -46,12 +53,7 @@ export class TimerNotificationService {
     try {
       if (!this.audioContext) {
         this.audioContext = new (
-          window.AudioContext ||
-          (
-            window as typeof window & {
-              webkitAudioContext: typeof AudioContext;
-            }
-          ).webkitAudioContext
+          window.AudioContext || window.webkitAudioContext
         )();
       }
 
@@ -174,7 +176,7 @@ export class TimerNotificationService {
     if (this.oscillator) {
       try {
         this.oscillator.stop();
-      } catch (_error) {}
+      } catch (__error) {}
       this.oscillator = null;
     }
 

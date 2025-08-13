@@ -1,4 +1,17 @@
 /**
+ * Clés de stockage importantes à synchroniser automatiquement
+ */
+const SYNC_KEYS = ["cuissons", "calculation_history"] as const;
+type SyncKey = (typeof SYNC_KEYS)[number];
+
+/**
+ * Vérifie si une clé fait partie des clés synchronisées
+ */
+const isSyncKey = (key: string): key is SyncKey => {
+  return SYNC_KEYS.includes(key as SyncKey);
+};
+
+/**
  * Retrieves a value from local storage and parses it as JSON.
  *
  * @template T - The expected type of the parsed value.
@@ -25,16 +38,35 @@ export const getFromLocalStorage = <T>(key: string): T | null => {
 };
 
 /**
- * Stores a value in the browser's local storage under the specified key.
+ * Stores a value in local storage as JSON.
+ * Automatically synchronizes important keys to IndexedDB.
  *
  * @template T - The type of the value to be stored.
  * @param {string} key - The key under which the value will be stored.
- * @param {T} value - The value to be stored in local storage.
- * @throws Will log an error to the console if storing the data fails.
+ * @param {T} value - The value to be stored.
+ * @throws Will log an error to the console if storage fails.
  */
 export const setDataToLocalStorage = <T>(key: string, value: T): void => {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    const serialized = JSON.stringify(value);
+    localStorage.setItem(key, serialized);
+
+    // Synchronisation automatique vers IndexedDB pour les clés importantes
+    if (isSyncKey(key)) {
+      // Import dynamique pour éviter les erreurs de module
+      import("./storageSync")
+        .then(({ syncToIndexedDB }) => {
+          syncToIndexedDB(key, value).catch((error: unknown) => {
+            console.error(
+              `❌ Erreur synchronisation IndexedDB pour "${key}":`,
+              error,
+            );
+          });
+        })
+        .catch((error: unknown) => {
+          console.warn(`⚠️ Module storageSync non disponible:`, error);
+        });
+    }
   } catch (error) {
     console.error(
       `Error setting data to local storage for key "${key}":`,

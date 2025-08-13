@@ -67,22 +67,27 @@ export const CalculatorView = () => {
               </tr>
             </thead>
             <tbody>
-              {cookingList.map((cuisson, index) => (
-                <InformationRow
-                  className="odd:bg-gray-100 hover:bg-gray-200 border-b border-gray-200"
-                  cuisson={cuisson}
-                  index={index}
-                  key={`${cuisson.name}-${cuisson.weight}-${cuisson.duration}`}
-                  onUpdate={() => {
-                    setCookingList([...getCookingList()]);
-                  }}
-                />
-              ))}
+              {Array.isArray(cookingList) &&
+                cookingList.map((cuisson, index) => (
+                  <InformationRow
+                    className="odd:bg-gray-100 hover:bg-gray-200 border-b border-gray-200"
+                    cuisson={cuisson}
+                    index={index}
+                    key={`${cuisson.name}-${cuisson.weight}-${cuisson.duration}`}
+                    onUpdate={() => {
+                      setCookingList([...getCookingList()]);
+                    }}
+                  />
+                ))}
               {createMode && (
                 <TableRowCreationCooking
                   onAction={(cuisson: ICooking) => {
                     setCreateMode(false);
-                    cookingList.push(cuisson);
+                    const currentList = Array.isArray(cookingList)
+                      ? cookingList
+                      : [];
+                    currentList.push(cuisson);
+                    setCookingList([...currentList]);
                   }}
                   onCancel={() => setCreateMode(false)}
                 />

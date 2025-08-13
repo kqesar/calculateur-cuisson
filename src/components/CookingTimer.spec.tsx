@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { CookingTimer } from "./CookingTimer";
 
@@ -25,7 +25,7 @@ vi.mock("@/lib/timerNotifications", () => ({
     notifyCookingWarning: vi.fn(),
     playPersistentAlarm: vi.fn(),
     playTickSound: vi.fn(),
-    requestPermission: vi.fn(),
+    requestPermission: vi.fn().mockResolvedValue(undefined),
     stopPersistentAlarm: vi.fn(),
   }),
 }));
@@ -86,13 +86,16 @@ describe("CookingTimer", () => {
     expect(startButton).not.toBeDisabled();
   });
 
-  it("should call start function when start button clicked", () => {
+  it("should call start function when start button clicked", async () => {
     render(<CookingTimer {...defaultProps} />);
 
     const startButton = screen.getByTestId("timer-start-button");
     fireEvent.click(startButton);
 
-    expect(mockTimer.start).toHaveBeenCalledOnce();
+    // Attendre que la Promise soit résolue
+    await waitFor(() => {
+      expect(mockTimer.start).toHaveBeenCalledOnce();
+    });
   });
 
   it("should show pause button when running", () => {

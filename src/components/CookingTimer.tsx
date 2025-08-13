@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { showToast } from "@/components/ui/ToastNotification";
 import { useTimer } from "@/hooks/useTimer";
@@ -17,6 +17,8 @@ interface CookingTimerProps {
   weight: number;
   className?: string;
 }
+
+export type { CookingTimerProps };
 
 export const CookingTimer = ({
   cookingType,
@@ -61,14 +63,26 @@ export const CookingTimer = ({
     },
   );
 
-  // Demander les permissions au montage
-  useEffect(() => {
-    requestPermission();
-  }, [requestPermission]);
+  // Demander les permissions au montage - ENLEVÉ car doit être fait par interaction utilisateur
+  // useEffect(() => {
+  //   requestPermission();
+  // }, [requestPermission]);
 
   const handleStart = () => {
-    start();
-    showToast("⏱️ Minuterie démarrée", "success");
+    // Demander la permission avant de démarrer le timer
+    requestPermission()
+      .then(() => {
+        start();
+        showToast("⏱️ Minuterie démarrée", "success");
+      })
+      .catch(() => {
+        // Démarrer quand même le timer même si les notifications ne sont pas autorisées
+        start();
+        showToast(
+          "⏱️ Minuterie démarrée (notifications désactivées)",
+          "success",
+        );
+      });
   };
 
   const handlePause = () => {
