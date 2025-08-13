@@ -10,11 +10,16 @@ import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage";
  */
 export const getCookingList = (): ICooking[] => {
   const cuissons = getFromLocalStorage<ICooking[]>("cuissons");
-  if (cuissons) {
+
+  // Vérifier que cuissons est un tableau valide
+  if (cuissons && Array.isArray(cuissons)) {
     return cuissons;
   }
-  setDataToLocalStorage("cuissons", []);
-  return [];
+
+  // Initialiser avec un tableau vide si pas de données ou données invalides
+  const defaultCookingList: ICooking[] = [];
+  setDataToLocalStorage("cuissons", defaultCookingList);
+  return defaultCookingList;
 };
 
 /**
