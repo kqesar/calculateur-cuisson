@@ -16,10 +16,9 @@ Object.defineProperty(window, "indexedDB", {
 
 // Mock Notification API
 Object.defineProperty(window, "Notification", {
-  value: class MockNotification {
-    static permission = "granted";
-    static requestPermission = vi.fn().mockResolvedValue("granted");
-    constructor() {}
+  value: {
+    permission: "granted",
+    requestPermission: vi.fn().mockResolvedValue("granted"),
   },
 });
 

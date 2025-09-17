@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.1.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.2.4/schema.json",
   "assist": {
     "actions": {
       "source": {
@@ -21,15 +21,15 @@
     "ignoreUnknown": false,
     "includes": [
       "**",
-      "!**/node_modules/**",
-      "!**/dist/**",
-      "!**/dev-dist/**",
-      "!**/.husky/**",
-      "!**/build/**",
-      "!**/coverage/**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/dev-dist",
+      "!**/.husky",
+      "!**/build",
+      "!**/coverage",
       "!package.json",
       "!pnpm-lock.yaml",
-      "!**/.git/**"
+      "!**/.git"
     ]
   },
   "formatter": {
