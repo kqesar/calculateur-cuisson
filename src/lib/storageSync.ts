@@ -171,7 +171,7 @@ const restoreFromIndexedDB = async (key: SyncKey): Promise<SyncStatus> => {
     // Restauration nécessaire : localStorage vide mais IndexedDB plein
     console.log(`🔄 Restauration depuis IndexedDB pour "${key}"`);
 
-    if (typeof window !== "undefined" && window.localStorage) {
+    if (window?.localStorage) {
       localStorage.setItem(key, JSON.stringify(indexedDBData));
       status.action = "restored";
       console.log(`✅ Restauration réussie pour "${key}"`);

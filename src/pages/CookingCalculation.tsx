@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CookingTimer } from "@/components/CookingTimer.tsx";
 import { AutocompleteSelect } from "@/components/ui/AutocompleteSelect.tsx";
@@ -26,6 +26,8 @@ export const CookingCalculation = ({
   const [cookingDuration, setCookingDuration] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [showTimer, setShowTimer] = useState(false);
+  const weightId = useId();
+  const cookingTypeId = useId();
 
   useEffect(() => {
     const cuisson = cookingList.find(
@@ -82,7 +84,7 @@ export const CookingCalculation = ({
       >
         <AutocompleteSelect
           data-testid="cooking-type-select"
-          id="cooking-type"
+          id={`${cookingTypeId}-cooking-type`}
           onChange={setCookingType}
           options={cookingTypeList}
           placeholder={t("cooking_calculation_select_meat_type")}
@@ -99,7 +101,7 @@ export const CookingCalculation = ({
         >
           <Input
             data-testid="cooking-weight-input"
-            id="weight"
+            id={`${weightId}-weight`}
             onChange={(event) => {
               const weight = parseFloat(event.target.value.replace(",", "."));
               setCookingWeight(weight);

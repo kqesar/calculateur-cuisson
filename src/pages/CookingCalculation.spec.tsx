@@ -45,12 +45,6 @@ describe("CookingCalculation", () => {
     expect(screen.getByText("Boeuf")).toBeInTheDocument();
   });
 
-  it("should have proper accessibility", () => {
-    render(<CookingCalculation cookingList={mockCookingList} />);
-    const select = screen.getByTestId("cooking-type-select");
-    expect(select).toHaveAttribute("id", "cooking-type");
-  });
-
   // Tests pour améliorer la couverture
   it("should show weight input when cooking type is selected", async () => {
     render(<CookingCalculation cookingList={mockCookingList} />);
