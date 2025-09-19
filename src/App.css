@@ -1,1 +1,31 @@
 @import "tailwindcss";
+
+/* Animation pour l'aide */
+@keyframes slide-in-from-top {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-in {
+  animation-fill-mode: both;
+}
+
+.slide-in-from-top-2 {
+  animation-name: slide-in-from-top;
+}
+
+.duration-300 {
+  animation-duration: 300ms;
+}
+
+/* Classes utilitaires pour les boutons */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}

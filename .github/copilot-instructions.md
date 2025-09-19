@@ -22,10 +22,11 @@ Le **Calculateur de Cuisson** est une application web React qui permet de calcul
 
 1. **Calcul de temps de cuisson** : Calcul automatique basé sur le poids et le type d'aliment
 2. **Minuteur interactif** : Timer avec notifications audio/visuelles, pause/reprise, reset
-3. **Historique des calculs** : Sauvegarde locale avec formatage intelligent des dates
-4. **Interface responsive** : Optimisée pour smartphone, tablette et desktop
-5. **Notifications** : Système complet avec permissions, sons, et alertes visuelles
-6. **Internationalisation** : Support français/anglais
+3. **Calcul rapide** : Calculateur de produit en croix (règle de trois) avec calcul automatique
+4. **Historique des calculs** : Sauvegarde locale avec formatage intelligent des dates
+5. **Interface responsive** : Optimisée pour smartphone, tablette et desktop
+6. **Notifications** : Système complet avec permissions, sons, et alertes visuelles
+7. **Internationalisation** : Support français/anglais
 
 ## Instructions de développement
 
@@ -56,6 +57,15 @@ Composant minuteur avancé avec :
 - Gestion des sons d'alarme persistants
 - Interface responsive avec boutons adaptatifs
 - Confirmation avant fermeture si en cours
+
+#### QuickCalculatorView
+Calculateur de produit en croix (règle de trois) avec :
+- Calcul automatique dès que 3 valeurs sur 4 sont saisies  
+- Mise en valeur visuelle du champ calculé (fond vert)
+- Affichage de la formule et du calcul détaillé
+- Interface responsive avec grille 2x2 sur mobile/desktop
+- Support des nombres décimaux avec précision automatique
+- Visualisation schématique A→B / C→D
 
 #### TimerNotificationService
 Service singleton pour :
