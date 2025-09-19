@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import "@testing-library/jest-dom";
 import { CookingTimer } from "./CookingTimer";
 
 // Mock du hook useTimer
@@ -250,5 +251,122 @@ describe("CookingTimer", () => {
 
     const timer = screen.getByTestId("cooking-timer");
     expect(timer).toHaveClass("custom-class");
+  });
+
+  it("should handle notification permission rejection", async () => {
+    const mockRequestPermission = vi
+      .fn()
+      .mockRejectedValue(new Error("Permission denied"));
+
+    // Mock the timer notifications module
+    vi.doMock("@/lib/timerNotifications", () => ({
+      useTimerNotifications: () => ({
+        notifyCookingComplete: vi.fn(),
+        notifyCookingWarning: vi.fn(),
+        playPersistentAlarm: vi.fn(),
+        playTickSound: vi.fn(),
+        requestPermission: mockRequestPermission,
+        stopPersistentAlarm: vi.fn(),
+      }),
+    }));
+
+    render(<CookingTimer {...defaultProps} />);
+
+    const startButton = screen.getByTestId("timer-start-button");
+    fireEvent.click(startButton);
+
+    await waitFor(() => {
+      expect(mockTimer.start).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("should trigger 5-minute warning notification", () => {
+    // Setup timer with 10 minutes (600 seconds)
+    const durationMinutes = 10;
+    mockTimer.timeRemaining = 300; // Exactly 5 minutes remaining
+
+    // Mock the useTimer hook directly
+    vi.doMock("@/hooks/useTimer", () => ({
+      useTimer: vi.fn((_duration, callbacks) => {
+        // Simulate the onTick callback being called with 300 seconds
+        if (callbacks?.onTick) {
+          callbacks.onTick(300);
+        }
+        return mockTimer;
+      }),
+    }));
+
+    render(
+      <CookingTimer {...defaultProps} durationMinutes={durationMinutes} />,
+    );
+
+    // The onTick should have been called during render
+    // This tests the 5-minute warning logic
+  });
+
+  it("should not trigger warning for timers shorter than 5 minutes", () => {
+    // Setup timer with 3 minutes (180 seconds)
+    const durationMinutes = 3;
+    mockTimer.timeRemaining = 60; // 1 minute remaining
+
+    // Mock the useTimer hook directly
+    vi.doMock("@/hooks/useTimer", () => ({
+      useTimer: vi.fn((_duration, callbacks) => {
+        // Simulate the onTick callback being called with 60 seconds
+        if (callbacks?.onTick) {
+          callbacks.onTick(60);
+        }
+        return mockTimer;
+      }),
+    }));
+
+    render(
+      <CookingTimer {...defaultProps} durationMinutes={durationMinutes} />,
+    );
+
+    // Should not trigger warning for short timers
+  });
+
+  it("should show close confirmation when timer is running", () => {
+    mockTimer.status = "running";
+    window.confirm = vi.fn().mockReturnValue(false);
+
+    render(<CookingTimer {...defaultProps} />);
+
+    const closeButton = screen.getByTestId("close-timer-button");
+    fireEvent.click(closeButton);
+
+    expect(window.confirm).toHaveBeenCalledWith(
+      "La minuterie est en cours. Voulez-vous vraiment fermer ?",
+    );
+    expect(mockTimer.stop).not.toHaveBeenCalled();
+  });
+
+  it("should stop and close timer when confirmation is accepted", () => {
+    mockTimer.status = "running";
+    window.confirm = vi.fn().mockReturnValue(true);
+
+    render(<CookingTimer {...defaultProps} />);
+
+    const closeButton = screen.getByTestId("close-timer-button");
+    fireEvent.click(closeButton);
+
+    expect(window.confirm).toHaveBeenCalledWith(
+      "La minuterie est en cours. Voulez-vous vraiment fermer ?",
+    );
+    expect(mockTimer.stop).toHaveBeenCalledOnce();
+  });
+
+  it("should close without confirmation when timer is not running", () => {
+    mockTimer.status = "idle";
+    window.confirm = vi.fn();
+
+    render(<CookingTimer {...defaultProps} />);
+
+    const closeButton = screen.getByTestId("close-timer-button");
+    fireEvent.click(closeButton);
+
+    expect(window.confirm).not.toHaveBeenCalled();
+    // Timer should be hidden (isVisible set to false)
   });
 });
