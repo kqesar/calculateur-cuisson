@@ -84,6 +84,7 @@ describe("localStorage functions", () => {
 
       consoleErrorSpy.mockRestore();
     });
+
     it("should handle localStorage.setItem errors gracefully", () => {
       const consoleErrorSpy = vi
         .spyOn(console, "error")
@@ -108,6 +109,123 @@ describe("localStorage functions", () => {
 
       consoleErrorSpy.mockRestore();
       stringifySpy.mockRestore();
+    });
+
+    it("should attempt sync for sync keys (calculation_history)", () => {
+      const consoleErrorSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      const consoleWarnSpy = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => {});
+
+      // Mock the dynamic import to fail
+      vi.doMock("./storageSync", () => {
+        throw new Error("Module not available");
+      });
+
+      // Use a sync key
+      setDataToLocalStorage("calculation_history", [{ id: "test" }]);
+
+      // Should not throw, but will warn about module not available
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+
+      consoleErrorSpy.mockRestore();
+      consoleWarnSpy.mockRestore();
+    });
+
+    it("should attempt sync for sync keys (cuissons)", () => {
+      const consoleErrorSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
+      // Use a sync key
+      setDataToLocalStorage("cuissons", [{ name: "test" }]);
+
+      // Should not throw
+      expect(() => {
+        setDataToLocalStorage("cuissons", [{ name: "test" }]);
+      }).not.toThrow();
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it("should not attempt sync for non-sync keys", () => {
+      const consoleErrorSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
+      // Use a non-sync key
+      setDataToLocalStorage("some_other_key", { data: "test" });
+
+      // Should not attempt any syncing (no console errors from sync failures)
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it("should handle dynamic import failure gracefully", async () => {
+      // Arrange
+      const originalConsoleWarn = console.warn;
+      const mockConsoleWarn = vi.fn();
+      console.warn = mockConsoleWarn;
+
+      // Mock the dynamic import to throw an error
+      vi.doMock("./storageSync", () => {
+        throw new Error("Module import failed");
+      });
+
+      const key = "cuissons";
+      const value = { data: "test" };
+
+      // Act
+      setDataToLocalStorage(key, value);
+
+      // Wait for promise to resolve/reject
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      // Assert
+      expect(localStorage.getItem(key)).toBe(JSON.stringify(value));
+      expect(mockConsoleWarn).toHaveBeenCalledWith(
+        "⚠️ Module storageSync non disponible:",
+        expect.any(Error),
+      );
+
+      // Restore
+      console.warn = originalConsoleWarn;
+      vi.doUnmock("./storageSync");
+    });
+
+    it("should handle syncToIndexedDB error gracefully", async () => {
+      // Arrange
+      const originalConsoleError = console.error;
+      const mockConsoleError = vi.fn();
+      console.error = mockConsoleError;
+
+      // Mock storageSync module to simulate sync error
+      vi.doMock("./storageSync", () => ({
+        syncToIndexedDB: vi.fn().mockRejectedValue(new Error("Sync failed")),
+      }));
+
+      const key = "calculation_history";
+      const value = { data: "test" };
+
+      // Act
+      setDataToLocalStorage(key, value);
+
+      // Wait for promise to resolve/reject
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      // Assert
+      expect(localStorage.getItem(key)).toBe(JSON.stringify(value));
+      expect(mockConsoleError).toHaveBeenCalledWith(
+        '❌ Erreur synchronisation IndexedDB pour "calculation_history":',
+        expect.any(Error),
+      );
+
+      // Restore
+      console.error = originalConsoleError;
+      vi.doUnmock("./storageSync");
     });
   });
 });

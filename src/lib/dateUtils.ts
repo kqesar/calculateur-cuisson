@@ -64,7 +64,8 @@ export const formatCalculationDate = (
   }
 
   // For older dates, show full date
-  return format(dateObj, "dd/MM/yyyy à HH:mm", { locale });
+  const atWord = language?.startsWith("en") ? "at" : "à";
+  return format(dateObj, `dd/MM/yyyy '${atWord}' HH:mm`, { locale });
 };
 
 /**
@@ -81,7 +82,8 @@ export const formatDetailedDate = (
   }
 
   const locale = getDateFnsLocale(language);
-  return format(dateObj, "EEEE dd MMMM yyyy à HH:mm", { locale });
+  const atWord = language?.startsWith("en") ? "at" : "à";
+  return format(dateObj, `EEEE dd MMMM yyyy '${atWord}' HH:mm`, { locale });
 };
 
 /**

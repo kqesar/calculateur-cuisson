@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import "@testing-library/jest-dom";
 import type { ICooking } from "@/interfaces";
 import * as storage from "@/lib/storage";
 import { InformationRow } from "./InformationRow";
@@ -175,5 +176,47 @@ describe("InformationRow", () => {
 
     expect(storage.setDataToLocalStorage).toHaveBeenCalled();
     expect(mockOnUpdate).toHaveBeenCalled();
+  });
+
+  it("should handle deleteRow when index is out of bounds", () => {
+    // Test le cas où l'index n'existe pas dans le tableau
+    vi.mocked(storage.getFromLocalStorage).mockReturnValue([]); // Liste vide
+    const mockOnUpdate = vi.fn();
+
+    renderInformationRow({
+      ...defaultProps,
+      index: 5, // Index qui n'existe pas
+      onUpdate: mockOnUpdate,
+    });
+
+    const deleteButton = screen.getByText("actions_delete");
+    act(() => {
+      fireEvent.click(deleteButton);
+    });
+
+    // Ne devrait pas appeler setDataToLocalStorage car l'élément n'existe pas
+    expect(storage.setDataToLocalStorage).not.toHaveBeenCalled();
+    expect(mockOnUpdate).not.toHaveBeenCalled();
+  });
+
+  it("should handle deleteRow when cuisson is undefined", () => {
+    // Test le cas où l'élément à l'index est undefined
+    vi.mocked(storage.getFromLocalStorage).mockReturnValue([undefined]); // Élément undefined
+    const mockOnUpdate = vi.fn();
+
+    renderInformationRow({
+      ...defaultProps,
+      index: 0, // Index valide mais élément undefined
+      onUpdate: mockOnUpdate,
+    });
+
+    const deleteButton = screen.getByText("actions_delete");
+    act(() => {
+      fireEvent.click(deleteButton);
+    });
+
+    // Ne devrait pas appeler setDataToLocalStorage car l'élément est undefined
+    expect(storage.setDataToLocalStorage).not.toHaveBeenCalled();
+    expect(mockOnUpdate).not.toHaveBeenCalled();
   });
 });

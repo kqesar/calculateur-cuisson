@@ -99,26 +99,31 @@ export const StorageDebugger = () => {
       <button
         aria-label="Ouvrir le débogueur de stockage"
         className="fixed bottom-2 right-2 sm:bottom-4 sm:right-4 bg-gray-800 text-white px-2 py-1 sm:px-3 sm:py-2 rounded-lg text-xs opacity-70 hover:opacity-100 transition-opacity touch-target z-40"
+        data-testid="storage-debugger-open-button"
         onClick={() => setIsVisible(true)}
         type="button"
       >
-        <span className="sm:hidden">�</span>
-        <span className="hidden sm:inline">�📊 Debug</span>
+        <span className="sm:hidden">🐛</span>
+        <span className="hidden sm:inline">🐛📊 Debug</span>
       </button>
     );
   }
 
   return (
-    <div className="fixed inset-0 sm:inset-4 bg-white sm:border sm:border-gray-300 sm:rounded-lg shadow-lg z-50 overflow-auto">
+    <div
+      className="fixed inset-0 sm:inset-4 bg-white sm:border sm:border-gray-300 sm:rounded-lg shadow-lg z-50 overflow-auto"
+      data-testid="storage-debugger-modal"
+    >
       {/* Header adaptatif */}
       <div className="sticky top-0 bg-white border-b border-gray-200 p-3 sm:p-4 flex justify-between items-center">
         <h3 className="font-bold text-base sm:text-lg">
-          <span className="sm:hidden">� Debug</span>
-          <span className="hidden sm:inline">�🔍 Débogueur de Stockage</span>
+          <span className="sm:hidden">🐛 Debug</span>
+          <span className="hidden sm:inline">🐛🔍 Débogueur de Stockage</span>
         </h3>
         <button
           aria-label="Fermer le débogueur"
           className="text-gray-500 hover:text-gray-700 p-2 -m-2 touch-target"
+          data-testid="storage-debugger-close-button"
           onClick={() => setIsVisible(false)}
           type="button"
         >
@@ -222,6 +227,7 @@ export const StorageDebugger = () => {
         <div className="flex gap-2 flex-col sm:flex-row">
           <button
             className="bg-blue-600 text-white px-3 py-2 sm:px-4 rounded text-sm hover:bg-blue-700 disabled:opacity-50 touch-target flex items-center justify-center gap-2"
+            data-testid="storage-debugger-refresh-button"
             disabled={isLoading}
             onClick={refreshStatus}
             type="button"
@@ -231,6 +237,7 @@ export const StorageDebugger = () => {
           </button>
           <button
             className="bg-green-600 text-white px-3 py-2 sm:px-4 rounded text-sm hover:bg-green-700 disabled:opacity-50 touch-target flex items-center justify-center gap-2"
+            data-testid="storage-debugger-sync-button"
             disabled={isLoading}
             onClick={forceSync}
             type="button"
@@ -240,6 +247,7 @@ export const StorageDebugger = () => {
           </button>
           <button
             className="bg-purple-600 text-white px-3 py-2 sm:px-4 rounded text-sm hover:bg-purple-700 disabled:opacity-50 touch-target flex items-center justify-center gap-2"
+            data-testid="storage-debugger-sync-indexeddb-button"
             disabled={isLoading}
             onClick={forceSyncToIndexedDB}
             type="button"
@@ -249,6 +257,7 @@ export const StorageDebugger = () => {
           </button>
           <button
             className="bg-orange-600 text-white px-3 py-2 sm:px-4 rounded text-sm hover:bg-orange-700 disabled:opacity-50 touch-target flex items-center justify-center gap-2"
+            data-testid="storage-debugger-check-sync-button"
             disabled={isLoading}
             onClick={checkSyncStatus}
             type="button"
