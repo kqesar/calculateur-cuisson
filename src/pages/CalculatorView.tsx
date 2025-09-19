@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalculationHistory } from "@/components/CalculationHistory.tsx";
 import { InformationRow } from "@/components/InformationRow.tsx";
-import { LanguageSelector } from "@/components/LanguageSelector.tsx";
 import { TableRowCreationCooking } from "@/components/TableRowCreationCooking.tsx";
 import { Button } from "@/components/ui/Button.tsx";
 import { ToastNotification } from "@/components/ui/ToastNotification.tsx";
@@ -29,7 +28,6 @@ export const CalculatorView = () => {
   };
   return (
     <>
-      <LanguageSelector />
       <ToastNotification />
       <h1
         className="my-4 px-2 text-center font-bold text-lg min-[400px]:px-4 sm:my-8 sm:text-xl"

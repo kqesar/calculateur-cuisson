@@ -6,7 +6,7 @@ export const LanguageSelector = () => {
   const languageId = useId();
 
   return (
-    <div className="absolute top-2 right-2 z-10 sm:top-4 sm:right-4">
+    <div className="inline-block">
       <label className="sr-only" htmlFor="language-selector">
         {t("language_selector_label", "Choisir la langue")}
       </label>

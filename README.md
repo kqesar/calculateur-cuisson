@@ -1,11 +1,12 @@
 # 🍳 Calculateur de Cuisson
 
-Une application web moderne pour calculer les temps de cuisson des aliments avec minuteur intégré et historique des calculs.
+Une application web moderne pour calculer les temps de cuisson des aliments avec minuteur intégré, historique des calculs et **calculateur de produit en croix**.
 
 ## ✨ Fonctionnalités
 
 - 📊 **Calcul automatique** des temps de cuisson basé sur le poids et type d'aliment
 - ⏲️ **Minuteur interactif** avec notifications audio/visuelles
+- 🧮 **Calcul rapide** - Calculateur de produit en croix (règle de trois)
 - 📱 **Interface responsive** optimisée smartphone, tablette et desktop
 - 📝 **Historique des calculs** avec sauvegarde locale
 - 🔔 **Notifications push** avec permissions et sons d'alarme
@@ -85,6 +86,10 @@ src/
 ### CookingTimer
 
 Minuteur avancé avec états complets (idle, running, paused, completed), notifications à 5 minutes et à la fin, gestion des alarmes persistantes et interface responsive.
+
+### QuickCalculatorView
+
+Calculateur de produit en croix (règle de trois) avec calcul automatique de la valeur manquante dès que 3 valeurs sur 4 sont saisies. Interface intuitive avec mise en valeur de la valeur calculée et affichage des formules utilisées.
 
 ### TimerNotificationService
 
