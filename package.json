@@ -29,7 +29,7 @@
     ]
   },
   "dependencies": {
-    "autoprefixer": "^10.4.21",
+    "autoprefixer": "^10.4.24",
     "date-fns": "^4.1.0",
     "i18next": "^25.5.2",
     "postcss": "^8.5.6",
