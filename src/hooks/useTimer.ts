@@ -29,7 +29,7 @@ export const useTimer = (
   const [timeRemaining, setTimeRemaining] = useState(initialDuration);
   const [status, setStatus] = useState<TimerStatus>("idle");
 
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startTimeRef = useRef<number | null>(null);
   const pausedTimeRef = useRef<number | null>(null);
 
