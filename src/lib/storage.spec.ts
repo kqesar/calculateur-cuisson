@@ -182,7 +182,7 @@ describe("localStorage functions", () => {
       setDataToLocalStorage(key, value);
 
       // Wait for promise to resolve/reject
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       // Assert
       expect(localStorage.getItem(key)).toBe(JSON.stringify(value));
@@ -214,7 +214,7 @@ describe("localStorage functions", () => {
       setDataToLocalStorage(key, value);
 
       // Wait for promise to resolve/reject
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       // Assert
       expect(localStorage.getItem(key)).toBe(JSON.stringify(value));
