@@ -88,4 +88,4 @@ jobs:
             sudo docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
             sudo docker stop ${{ github.event.repository.name }} || true
             sudo docker rm ${{ github.event.repository.name }} || true
-            sudo docker run --name ${{ github.event.repository.name }} -p ${{ secrets.APP_PORT_DOCKER }}:80 -d ${{ env.REGISTRY }}/${{ github.repository }}
+            sudo docker run --name ${{ github.event.repository.name }} --restart unless-stopped -p ${{ secrets.APP_PORT_DOCKER }}:80 -d ${{ env.REGISTRY }}/${{ github.repository }}
