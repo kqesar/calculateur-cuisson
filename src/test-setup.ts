@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { vi } from "vitest";
+import { beforeEach, vi } from "vitest";
 
 // Mock des APIs du navigateur manquantes dans l'environnement de test
 Object.defineProperty(window, "indexedDB", {
@@ -64,3 +64,43 @@ vi.mock("react-i18next", () => ({
     t: (key: string) => key, // Retourne simplement la clé
   }),
 }));
+
+const createStorageMock = () => {
+  let store: Record<string, string> = {};
+  return {
+    clear: vi.fn(() => {
+      store = {};
+    }),
+    getItem: vi.fn((key: string) => store[key] ?? null),
+    key: vi.fn((index: number) => Object.keys(store)[index] ?? null),
+    get length() {
+      return Object.keys(store).length;
+    },
+    removeItem: vi.fn((key: string) => {
+      delete store[key];
+    }),
+    setItem: vi.fn((key: string, value: string) => {
+      store[key] = value.toString();
+    }),
+  };
+};
+
+const localStorageMock = createStorageMock();
+const sessionStorageMock = createStorageMock();
+
+Object.defineProperty(window, "localStorage", {
+  value: localStorageMock,
+  writable: true,
+});
+vi.stubGlobal("localStorage", localStorageMock);
+
+Object.defineProperty(window, "sessionStorage", {
+  value: sessionStorageMock,
+  writable: true,
+});
+vi.stubGlobal("sessionStorage", sessionStorageMock);
+
+beforeEach(() => {
+  localStorageMock.clear();
+  sessionStorageMock.clear();
+});
