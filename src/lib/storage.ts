@@ -1,8 +1,4 @@
-/**
- * Clés de stockage importantes à synchroniser automatiquement
- */
-const SYNC_KEYS = ["cuissons", "calculation_history"] as const;
-type SyncKey = (typeof SYNC_KEYS)[number];
+import { SYNC_KEYS, type SyncKey } from "./storageKeys";
 
 /**
  * Vérifie si une clé fait partie des clés synchronisées

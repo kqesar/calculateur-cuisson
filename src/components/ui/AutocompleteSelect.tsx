@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import {
   type KeyboardEvent,
   useEffect,
@@ -35,7 +36,7 @@ export const AutocompleteSelect = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
 
   const filteredOptions = useMemo(() => {
     if (!searchTerm) return options;
@@ -106,10 +107,10 @@ export const AutocompleteSelect = ({
   }, []);
 
   const baseClasses =
-    "w-full rounded-lg border bg-white px-2 py-2 text-sm transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 min-[400px]:px-3 sm:text-base";
+    "w-full rounded-xl border px-3.5 py-2.5 text-sm transition-all duration-200 ease-in-out shadow-sm focus:outline-none focus:ring-2 sm:text-base pr-10";
   const errorClasses = error
-    ? "border-2 border-red-500 focus:border-red-500"
-    : "border-gray-300 focus:border-blue-500";
+    ? "border-2 border-red-500 focus:border-red-500 focus:ring-red-500/20 bg-rose-50/30 text-rose-900"
+    : "border-slate-300 focus:border-blue-500 focus:ring-blue-500/20 bg-white text-slate-800 placeholder:text-slate-400";
 
   return (
     <div className="relative w-full">
@@ -118,7 +119,9 @@ export const AutocompleteSelect = ({
           aria-activedescendant={
             focusedIndex >= 0 ? `${id}-option-${focusedIndex}` : undefined
           }
+          aria-autocomplete="list"
           aria-describedby={error ? `${id}-error` : undefined}
+          aria-expanded={isOpen}
           aria-haspopup="listbox"
           aria-invalid={!!error}
           autoComplete="off"
@@ -131,54 +134,46 @@ export const AutocompleteSelect = ({
           placeholder={isOpen ? searchPlaceholder : placeholder}
           ref={inputRef}
           required={required}
+          role="combobox"
           type="text"
           value={isOpen ? searchTerm : value}
         />
         <button
           aria-label="Toggle dropdown"
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 rounded-lg"
           data-testid={`${dataTestId}-toggle`}
           onClick={() => setIsOpen(!isOpen)}
           tabIndex={-1}
           type="button"
         >
-          <svg
+          <ChevronDown
             aria-hidden="true"
-            className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <title>Toggle dropdown</title>
-            <path
-              d="M19 9l-7 7-7-7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
+            className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          />
         </button>
       </div>
 
       {isOpen && (
-        <ul
-          className="absolute z-10 mt-1 max-h-40 w-full overflow-auto rounded-lg border border-gray-300 bg-white shadow-xl min-[400px]:max-h-48 sm:max-h-60"
+        <div
+          className="absolute z-50 mt-1.5 max-h-48 w-full overflow-auto rounded-xl border border-slate-200 bg-white/95 backdrop-blur-md shadow-xl sm:max-h-60 divide-y divide-slate-100 animate-in fade-in zoom-in-95 duration-150"
           data-testid={`${dataTestId}-list`}
           ref={listRef}
+          role="listbox"
         >
           {filteredOptions.length === 0 ? (
-            <li
-              className="px-2 py-2 text-sm text-gray-500 min-[400px]:px-3 sm:text-base"
+            <div
+              className="px-3.5 py-3 text-sm text-slate-500 italic sm:text-base"
               data-testid={`${dataTestId}-no-results`}
             >
               Aucun résultat trouvé
-            </li>
+            </div>
           ) : (
             filteredOptions.map((option, index) => (
-              <li
-                className={`cursor-pointer px-2 py-2 text-sm transition-colors hover:bg-blue-100 min-[400px]:px-3 sm:text-base ${
+              <div
+                aria-selected={value === option}
+                className={`cursor-pointer px-3.5 py-2.5 text-sm transition-colors hover:bg-blue-100 sm:text-base flex items-center justify-between ${
                   index === focusedIndex ? "bg-blue-100" : ""
-                } ${value === option ? "bg-blue-50 font-medium" : ""}`}
+                } ${value === option ? "bg-blue-50 font-medium text-blue-700" : "text-slate-700"}`}
                 data-testid={`${dataTestId}-option-${index}`}
                 id={`${id}-option-${index}`}
                 key={option}
@@ -189,12 +184,14 @@ export const AutocompleteSelect = ({
                     handleSelectOption(option);
                   }
                 }}
+                role="option"
+                tabIndex={-1}
               >
-                {option}
-              </li>
+                <span>{option}</span>
+              </div>
             ))
           )}
-        </ul>
+        </div>
       )}
     </div>
   );

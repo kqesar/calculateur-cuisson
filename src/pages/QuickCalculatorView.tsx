@@ -1,8 +1,19 @@
+import {
+  Calculator,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  HelpCircle,
+  Lightbulb,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { getFromLocalStorage, setDataToLocalStorage } from "../lib/storage";
+import { STORAGE_KEYS } from "../lib/storageKeys";
 
 interface CrossProductValues {
   a: string;
@@ -30,19 +41,18 @@ export const QuickCalculatorView = () => {
     null,
   );
   const [showHelp, setShowHelp] = useState<boolean>(() => {
-    // Récupérer la préférence depuis localStorage, par défaut false (masqué)
-    const savedHelp = getFromLocalStorage<boolean>("quickCalc_showHelp");
+    const savedHelp = getFromLocalStorage<boolean>(
+      STORAGE_KEYS.QUICK_CALC_SHOW_HELP,
+    );
     return savedHelp ?? false;
   });
 
-  // Sauvegarder la préférence d'affichage de l'aide
   const toggleHelp = () => {
     const newShowHelp = !showHelp;
     setShowHelp(newShowHelp);
-    setDataToLocalStorage("quickCalc_showHelp", newShowHelp);
+    setDataToLocalStorage(STORAGE_KEYS.QUICK_CALC_SHOW_HELP, newShowHelp);
   };
 
-  // Calculer automatiquement la valeur manquante
   useEffect(() => {
     const numericValues = {
       a: values.a?.trim() ? parseFloat(values.a) : null,
@@ -51,12 +61,10 @@ export const QuickCalculatorView = () => {
       d: values.d?.trim() ? parseFloat(values.d) : null,
     };
 
-    // Compter les valeurs non nulles et valides
     const validEntries = Object.entries(numericValues).filter(
       ([, value]) => value !== null && !Number.isNaN(value as number),
     );
 
-    // Si on a exactement 3 valeurs, calculer la 4ème
     if (validEntries.length === 3) {
       const missingField = Object.keys(numericValues).find((key) => {
         const value = numericValues[key as keyof typeof numericValues];
@@ -72,25 +80,21 @@ export const QuickCalculatorView = () => {
 
         switch (missingField) {
           case "a":
-            // A = (B × C) / D
             result = (b! * c!) / d!;
             formula = "A = (B × C) / D";
             calculationStr = `A = (${b} × ${c}) / ${d} = ${result}`;
             break;
           case "b":
-            // B = (A × D) / C
             result = (a! * d!) / c!;
             formula = "B = (A × D) / C";
             calculationStr = `B = (${a} × ${d}) / ${c} = ${result}`;
             break;
           case "c":
-            // C = (A × D) / B
             result = (a! * d!) / b!;
             formula = "C = (A × D) / B";
             calculationStr = `C = (${a} × ${d}) / ${b} = ${result}`;
             break;
           case "d":
-            // D = (B × C) / A
             result = (b! * c!) / a!;
             formula = "D = (B × C) / A";
             calculationStr = `D = (${b} × ${c}) / ${a} = ${result}`;
@@ -99,7 +103,6 @@ export const QuickCalculatorView = () => {
             return;
         }
 
-        // Arrondir à 6 décimales max pour éviter les problèmes de précision
         result = Math.round(result * 1000000) / 1000000;
 
         setCalculation({
@@ -109,17 +112,20 @@ export const QuickCalculatorView = () => {
           result,
         });
 
-        // Mettre à jour la valeur calculée
-        setValues((prev) => ({
-          ...prev,
-          [missingField]: result.toString(),
-        }));
+        const resultStr = result.toString();
+        if (values[missingField] !== resultStr) {
+          setValues((prev) => {
+            if (prev[missingField] === resultStr) return prev;
+            return {
+              ...prev,
+              [missingField]: resultStr,
+            };
+          });
+        }
       }
     } else if (validEntries.length < 3) {
-      // Reset uniquement si on a moins de 3 valeurs
       setCalculation(null);
     }
-    // Si on a 4 valeurs, on garde l'état calculation existant
   }, [values]);
 
   const handleInputChange = (
@@ -139,16 +145,15 @@ export const QuickCalculatorView = () => {
 
   const getInputClassName = (field: string): string => {
     const baseClassName =
-      "w-full px-3 py-2 border rounded-lg text-center text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors";
+      "w-full px-3 py-2 border rounded-xl text-center text-base sm:text-lg font-bold focus:outline-none focus:ring-2 transition-all duration-150";
 
     if (calculation?.missingField === field) {
-      return `${baseClassName} bg-green-50 border-green-400 text-green-800`;
+      return `${baseClassName} bg-green-50 border-green-400 text-green-800 focus:ring-green-500/20`;
     }
 
-    return `${baseClassName} border-gray-300`;
+    return `${baseClassName} border-slate-300 bg-white text-slate-900 focus:border-blue-600 focus:ring-blue-600/15 hover:border-slate-400`;
   };
 
-  // Mémoriser les classes CSS pour forcer le re-rendu
   const inputClasses = useMemo(
     () => ({
       a: getInputClassName("a"),
@@ -160,20 +165,25 @@ export const QuickCalculatorView = () => {
   );
 
   return (
-    <div className="max-w-4xl mx-auto p-4 space-y-6">
+    <div className="space-y-6 max-w-3xl mx-auto">
       {/* Header */}
-      <div className="text-center space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
+      <div className="text-center space-y-1">
+        <div className="inline-flex items-center justify-center w-11 h-11 bg-amber-500 text-white rounded-xl shadow-xs mb-1">
+          <Calculator aria-hidden="true" className="w-6 h-6" />
+        </div>
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
           {t("quick_calc_title")}
         </h1>
-        <p className="text-gray-600 max-w-2xl mx-auto">
+        <p className="text-slate-600 max-w-xl mx-auto text-xs sm:text-sm">
           {t("quick_calc_description")}
         </p>
-        <p className="text-sm text-blue-600 italic">{t("quick_calc_help")}</p>
+        <p className="text-xs text-blue-600 font-semibold">
+          {t("quick_calc_help")}
+        </p>
       </div>
 
-      {/* Section d'aide pour débutants */}
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+      {/* Section d'aide */}
+      <div className="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-3 sm:p-4">
         <div className="flex items-center justify-center">
           <button
             aria-expanded={showHelp}
@@ -181,15 +191,13 @@ export const QuickCalculatorView = () => {
               showHelp ? t("quick_calc_help_hide") : t("quick_calc_help_show")
             }
             className={`
-              inline-flex items-center px-4 py-2 rounded-lg font-medium text-sm
-              transition-all duration-200 ease-in-out
-              border-2 focus:outline-none focus:ring-2 focus:ring-offset-2
+              inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-medium text-xs
+              transition-all duration-150 border focus:outline-none focus:ring-2
               ${
                 showHelp
-                  ? "bg-blue-600 text-white border-blue-600 hover:bg-blue-700 hover:border-blue-700 focus:ring-blue-500"
-                  : "bg-white text-blue-600 border-blue-300 hover:bg-blue-50 hover:border-blue-400 hover:text-blue-700 focus:ring-blue-500"
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-white text-blue-600 border-blue-200 hover:bg-blue-50"
               }
-              touch-target shadow-sm hover:shadow-md
             `}
             data-testid="help-toggle-button"
             onClick={toggleHelp}
@@ -197,37 +205,13 @@ export const QuickCalculatorView = () => {
           >
             {showHelp ? (
               <>
-                <svg
-                  className="w-4 h-4 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                  />
-                </svg>
-                {t("quick_calc_help_hide")}
+                <ChevronUp aria-hidden="true" className="w-3.5 h-3.5" />
+                <span>{t("quick_calc_help_hide")}</span>
               </>
             ) : (
               <>
-                <svg
-                  className="w-4 h-4 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                  />
-                </svg>
-                {t("quick_calc_help_show")}
+                <ChevronDown aria-hidden="true" className="w-3.5 h-3.5" />
+                <span>{t("quick_calc_help_show")}</span>
               </>
             )}
           </button>
@@ -235,92 +219,57 @@ export const QuickCalculatorView = () => {
 
         {showHelp && (
           <div
-            className="mt-4 space-y-4 animate-in slide-in-from-top-2 duration-300"
+            className="mt-3.5 space-y-3 animate-in slide-in-from-top-2 duration-200"
             data-testid="help-content"
           >
-            <div className="bg-white rounded-xl p-6 border border-blue-200 shadow-sm">
-              <h3 className="font-bold text-blue-900 mb-4 text-center text-lg flex items-center justify-center">
-                <svg
-                  className="w-5 h-5 mr-2 text-blue-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                  />
-                </svg>
-                {t("quick_calc_help_title")}
+            <div className="bg-white rounded-xl p-4 border border-blue-100 shadow-xs">
+              <h3 className="font-bold text-slate-900 mb-3 text-center text-sm flex items-center justify-center gap-2">
+                <HelpCircle
+                  aria-hidden="true"
+                  className="w-4 h-4 text-blue-600"
+                />
+                <span>{t("quick_calc_help_title")}</span>
               </h3>
 
-              <div className="space-y-4 text-sm text-gray-700">
-                <div className="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                  <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                    <span className="text-blue-600 text-xs font-bold">?</span>
-                  </div>
-                  <p className="leading-relaxed">{t("quick_calc_help_what")}</p>
+              <div className="space-y-2.5 text-xs text-slate-700">
+                <div className="flex items-start gap-2.5 p-2.5 bg-blue-50/60 rounded-lg border border-blue-100">
+                  <HelpCircle
+                    aria-hidden="true"
+                    className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5"
+                  />
+                  <p className="leading-relaxed font-medium">
+                    {t("quick_calc_help_what")}
+                  </p>
                 </div>
 
-                <div className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg border-l-4 border-green-400">
-                  <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center">
-                    <svg
-                      className="w-3 h-3 text-green-600"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={3}
-                      />
-                    </svg>
-                  </div>
-                  <p className="leading-relaxed">{t("quick_calc_help_how")}</p>
+                <div className="flex items-start gap-2.5 p-2.5 bg-emerald-50/60 rounded-lg border border-emerald-100">
+                  <CheckCircle2
+                    aria-hidden="true"
+                    className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"
+                  />
+                  <p className="leading-relaxed font-medium">
+                    {t("quick_calc_help_how")}
+                  </p>
                 </div>
 
-                <div className="flex items-start space-x-3 p-3 bg-orange-50 rounded-lg border-l-4 border-orange-400">
-                  <div className="flex-shrink-0 w-6 h-6 bg-orange-100 rounded-full flex items-center justify-center">
-                    <svg
-                      className="w-3 h-3 text-orange-600"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                      />
-                    </svg>
-                  </div>
-                  <p className="leading-relaxed">
+                <div className="flex items-start gap-2.5 p-2.5 bg-amber-50/60 rounded-lg border border-amber-100">
+                  <Sparkles
+                    aria-hidden="true"
+                    className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5"
+                  />
+                  <p className="leading-relaxed font-medium">
                     {t("quick_calc_help_example")}
                   </p>
                 </div>
 
-                <div className="flex items-start space-x-3 p-3 bg-purple-50 rounded-lg border-l-4 border-purple-400">
-                  <div className="flex-shrink-0 w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center">
-                    <svg
-                      className="w-3 h-3 text-purple-600"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                      />
-                    </svg>
-                  </div>
-                  <p className="leading-relaxed">{t("quick_calc_help_tip")}</p>
+                <div className="flex items-start gap-2.5 p-2.5 bg-purple-50/60 rounded-lg border border-purple-100">
+                  <Lightbulb
+                    aria-hidden="true"
+                    className="w-4 h-4 text-purple-600 flex-shrink-0 mt-0.5"
+                  />
+                  <p className="leading-relaxed font-medium">
+                    {t("quick_calc_help_tip")}
+                  </p>
                 </div>
               </div>
             </div>
@@ -329,12 +278,12 @@ export const QuickCalculatorView = () => {
       </div>
 
       {/* Grille de calcul */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
+      <div className="bg-white rounded-2xl shadow-xs p-4 sm:p-6 border border-slate-200">
+        <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto">
           {/* Input A */}
-          <div className="space-y-2">
+          <div className="space-y-1">
             <label
-              className="block text-sm font-medium text-gray-700 text-center"
+              className="block text-xs font-bold text-slate-700 text-center uppercase tracking-wider"
               htmlFor="input-a"
             >
               {t("quick_calc_input_a")}
@@ -352,9 +301,9 @@ export const QuickCalculatorView = () => {
           </div>
 
           {/* Input B */}
-          <div className="space-y-2">
+          <div className="space-y-1">
             <label
-              className="block text-sm font-medium text-gray-700 text-center"
+              className="block text-xs font-bold text-slate-700 text-center uppercase tracking-wider"
               htmlFor="input-b"
             >
               {t("quick_calc_input_b")}
@@ -372,9 +321,9 @@ export const QuickCalculatorView = () => {
           </div>
 
           {/* Input C */}
-          <div className="space-y-2">
+          <div className="space-y-1">
             <label
-              className="block text-sm font-medium text-gray-700 text-center"
+              className="block text-xs font-bold text-slate-700 text-center uppercase tracking-wider"
               htmlFor="input-c"
             >
               {t("quick_calc_input_c")}
@@ -392,9 +341,9 @@ export const QuickCalculatorView = () => {
           </div>
 
           {/* Input D */}
-          <div className="space-y-2">
+          <div className="space-y-1">
             <label
-              className="block text-sm font-medium text-gray-700 text-center"
+              className="block text-xs font-bold text-slate-700 text-center uppercase tracking-wider"
               htmlFor="input-d"
             >
               {t("quick_calc_input_d")}
@@ -413,54 +362,56 @@ export const QuickCalculatorView = () => {
         </div>
 
         {/* Bouton clear */}
-        <div className="mt-6 text-center">
+        <div className="mt-5 text-center">
           <Button
+            className="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5"
             data-testid="clear-button"
             disabled={!values.a && !values.b && !values.c && !values.d}
             onClick={handleClear}
+            variant="secondary"
           >
-            {t("quick_calc_clear")}
+            <Trash2 aria-hidden="true" className="w-3.5 h-3.5" />
+            <span>{t("quick_calc_clear")}</span>
           </Button>
         </div>
       </div>
 
       {/* Résultat du calcul */}
       {calculation && (
-        <div className="bg-green-50 border border-green-200 rounded-xl p-6">
-          <h3 className="text-lg font-bold text-green-800 mb-4 text-center">
-            {t("quick_calc_result_title")}
+        <div className="bg-emerald-50/80 border border-emerald-300 rounded-2xl p-4 sm:p-6 shadow-xs animate-in zoom-in-95 duration-200">
+          <h3 className="text-base sm:text-lg font-bold text-emerald-900 mb-4 text-center flex items-center justify-center gap-1.5">
+            <Sparkles aria-hidden="true" className="w-4 h-4 text-emerald-600" />
+            <span>{t("quick_calc_result_title")}</span>
           </h3>
 
-          <div className="space-y-3 max-w-2xl mx-auto">
-            <div className="bg-white rounded-lg p-4 border border-green-200">
-              <div className="text-sm text-gray-600 mb-1">
+          <div className="space-y-3 max-w-md mx-auto">
+            <div className="bg-white rounded-xl p-3 border border-emerald-200/80 shadow-xs">
+              <div className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider mb-1">
                 {t("quick_calc_formula")}
               </div>
-              <div className="text-lg font-mono text-gray-800">
+              <div className="text-sm sm:text-base font-mono font-bold text-slate-900">
                 {calculation.formula}
               </div>
             </div>
 
-            <div className="bg-white rounded-lg p-4 border border-green-200">
-              <div className="text-sm text-gray-600 mb-1">
+            <div className="bg-white rounded-xl p-3 border border-emerald-200/80 shadow-xs">
+              <div className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider mb-1">
                 {t("quick_calc_calculation")}
               </div>
-              <div className="text-lg font-mono text-gray-800">
+              <div className="text-sm sm:text-base font-mono font-bold text-slate-900">
                 {calculation.calculation}
               </div>
             </div>
 
-            <div className="bg-green-100 rounded-lg p-4 border border-green-300">
-              <div className="text-center">
-                <div className="text-sm text-green-700 mb-1">
-                  {calculation.missingField &&
-                    t(
-                      `quick_calc_input_${calculation.missingField.toLowerCase()}`,
-                    )}
-                </div>
-                <div className="text-2xl font-bold text-green-800">
-                  {calculation.result}
-                </div>
+            <div className="bg-emerald-600 rounded-xl p-4 text-white shadow-xs text-center">
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-100 mb-0.5">
+                {calculation.missingField &&
+                  t(
+                    `quick_calc_input_${calculation.missingField.toLowerCase()}`,
+                  )}
+              </div>
+              <div className="text-2xl sm:text-3xl font-mono font-bold">
+                {calculation.result}
               </div>
             </div>
           </div>
@@ -469,38 +420,54 @@ export const QuickCalculatorView = () => {
 
       {/* Représentation visuelle */}
       <div
-        className="bg-gray-50 border border-gray-200 rounded-xl p-6"
+        className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs"
         data-testid="visual-representation"
       >
-        <h3 className="font-semibold text-gray-900 mb-4 text-center">
+        <h3 className="font-bold text-slate-900 mb-4 text-center text-sm sm:text-base">
           {t("quick_calc_visual_title")}
         </h3>
-        <div className="flex items-center justify-center space-x-4 text-xl font-mono">
+        <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-lg sm:text-xl font-mono font-bold">
           <span
-            className={`px-3 py-2 rounded border-2 ${values.a ? "bg-blue-100 border-blue-300" : "bg-gray-100 border-gray-300"}`}
+            className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              values.a
+                ? "bg-blue-50 border-blue-400 text-blue-900"
+                : "bg-slate-50 border-slate-200 text-slate-500"
+            }`}
           >
             {values.a || "A"}
           </span>
-          <span className="text-gray-600">/</span>
+          <span className="text-slate-400 font-bold">/</span>
           <span
-            className={`px-3 py-2 rounded border-2 ${values.b ? "bg-blue-100 border-blue-300" : "bg-gray-100 border-gray-300"}`}
+            className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              values.b
+                ? "bg-blue-50 border-blue-400 text-blue-900"
+                : "bg-slate-50 border-slate-200 text-slate-500"
+            }`}
           >
             {values.b || "B"}
           </span>
-          <span className="text-gray-600">=</span>
+          <span className="text-slate-400 font-bold">=</span>
           <span
-            className={`px-3 py-2 rounded border-2 ${values.c ? "bg-blue-100 border-blue-300" : "bg-gray-100 border-gray-300"}`}
+            className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              values.c
+                ? "bg-blue-50 border-blue-400 text-blue-900"
+                : "bg-slate-50 border-slate-200 text-slate-500"
+            }`}
           >
             {values.c || "C"}
           </span>
-          <span className="text-gray-600">/</span>
+          <span className="text-slate-400 font-bold">/</span>
           <span
-            className={`px-3 py-2 rounded border-2 ${values.d ? "bg-blue-100 border-blue-300" : "bg-gray-100 border-gray-300"}`}
+            className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              values.d
+                ? "bg-blue-50 border-blue-400 text-blue-900"
+                : "bg-slate-50 border-slate-200 text-slate-500"
+            }`}
           >
             {values.d || "D"}
           </span>
         </div>
-        <p className="text-center text-sm text-gray-600 mt-4">
+        <p className="text-center text-xs text-slate-500 mt-3 font-medium">
           {t("quick_calc_visual_description")}
         </p>
       </div>

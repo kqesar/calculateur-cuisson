@@ -3,11 +3,8 @@
  * Version simplifiée sans dépendances externes
  */
 
-/**
- * Clés de stockage à synchroniser automatiquement
- */
-const SYNC_KEYS = ["cuissons", "calculation_history"] as const;
-type SyncKey = (typeof SYNC_KEYS)[number];
+import { logger } from "./logger";
+import { SYNC_KEYS, type SyncKey } from "./storageKeys";
 
 /**
  * Interface pour le statut de synchronisation
@@ -130,10 +127,10 @@ export const syncToIndexedDB = async <T>(
   key: SyncKey,
   value: T,
 ): Promise<boolean> => {
-  console.log(`🔄 Synchronisation "${key}" vers IndexedDB...`);
+  logger.log(`🔄 Synchronisation "${key}" vers IndexedDB...`);
   const success = await saveToIndexedDB(key, value);
   if (success) {
-    console.log(`✅ Synchronisation réussie pour "${key}"`);
+    logger.log(`✅ Synchronisation réussie pour "${key}"`);
   }
   return success;
 };
@@ -157,24 +154,24 @@ const restoreFromIndexedDB = async (key: SyncKey): Promise<SyncStatus> => {
       indexedDBData !== null && indexedDBData !== undefined;
 
     if (!status.indexedDBExists) {
-      console.log(`📭 Pas de données IndexedDB pour "${key}"`);
+      logger.log(`📭 Pas de données IndexedDB pour "${key}"`);
       return status;
     }
 
     if (status.localStorageExists) {
-      console.log(
+      logger.log(
         `📦 localStorage déjà rempli pour "${key}", pas de restauration`,
       );
       return status;
     }
 
     // Restauration nécessaire : localStorage vide mais IndexedDB plein
-    console.log(`🔄 Restauration depuis IndexedDB pour "${key}"`);
+    logger.log(`🔄 Restauration depuis IndexedDB pour "${key}"`);
 
     if (window?.localStorage) {
       localStorage.setItem(key, JSON.stringify(indexedDBData));
       status.action = "restored";
-      console.log(`✅ Restauration réussie pour "${key}"`);
+      logger.log(`✅ Restauration réussie pour "${key}"`);
     }
   } catch (error) {
     console.error(`❌ Erreur restauration pour "${key}":`, error);
@@ -188,69 +185,18 @@ const restoreFromIndexedDB = async (key: SyncKey): Promise<SyncStatus> => {
  * Initialise la synchronisation au démarrage de l'application
  */
 export const initializeStorageSync = async (): Promise<SyncStatus[]> => {
-  console.log("🔄 Initialisation synchronisation stockage...");
+  logger.log("🔄 Initialisation synchronisation stockage...");
 
   const results: SyncStatus[] = [];
 
   for (const key of SYNC_KEYS) {
-    console.log(`📊 Vérification "${key}"...`);
+    logger.log(`📊 Vérification "${key}"...`);
 
     // D'abord essayer de restaurer depuis IndexedDB
     const restoreStatus = await restoreFromIndexedDB(key);
     results.push(restoreStatus);
   }
 
-  console.log("✅ Synchronisation stockage terminée:", results);
-  return results;
-};
-
-/**
- * Force la synchronisation complète (utile pour debugging)
- */
-export const forceSyncAll = async (): Promise<SyncStatus[]> => {
-  console.log("🔄 Force synchronisation complète...");
-
-  const results: SyncStatus[] = [];
-
-  for (const key of SYNC_KEYS) {
-    if (!isLocalStorageEmpty(key)) {
-      const data = localStorage.getItem(key);
-      if (data) {
-        const parsed = JSON.parse(data);
-        const success = await saveToIndexedDB(key, parsed);
-        results.push({
-          action: success ? "synced" : "error",
-          indexedDBExists: success,
-          key,
-          localStorageExists: true,
-          timestamp: Date.now(),
-        });
-      }
-    }
-  }
-
-  return results;
-};
-
-/**
- * Obtient le statut de synchronisation actuel
- */
-export const getSyncStatus = async (): Promise<SyncStatus[]> => {
-  const results: SyncStatus[] = [];
-
-  for (const key of SYNC_KEYS) {
-    const localExists = !isLocalStorageEmpty(key);
-    const indexedDBData = await getFromIndexedDB(key);
-    const indexedExists = indexedDBData !== null;
-
-    results.push({
-      action: "none",
-      indexedDBExists: indexedExists,
-      key,
-      localStorageExists: localExists,
-      timestamp: Date.now(),
-    });
-  }
-
+  logger.log("✅ Synchronisation stockage terminée:", results);
   return results;
 };

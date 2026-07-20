@@ -20,7 +20,12 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
-    { error, className, "data-testid": dataTestId, ...attributes }: InputProps,
+    {
+      error,
+      className = "",
+      "data-testid": dataTestId,
+      ...attributes
+    }: InputProps,
     ref,
   ) => (
     <input
@@ -28,7 +33,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       ref={ref}
       {...attributes}
       aria-invalid={error ? "true" : "false"}
-      className={`my-2 w-full rounded-lg border px-3 py-2 text-sm transition duration-300 ease-in-out focus:ring-2 focus:ring-blue-500 sm:my-3 sm:text-base ${error ? "border-2 border-red-500 focus:outline-none" : "border-gray-300 focus:border-blue-500"} ${className}`}
+      className={`my-2 w-full rounded-xl border px-3.5 py-2.5 text-sm sm:text-base transition-all duration-200 ease-in-out shadow-sm focus:ring-2 sm:my-3 ${
+        error
+          ? "border-2 border-rose-500 focus:outline-none focus:ring-rose-500/20 focus:border-rose-500 text-rose-900 bg-rose-50/30"
+          : "border-slate-300 focus:border-blue-500 focus:ring-blue-500/20 bg-white text-slate-800 placeholder:text-slate-400"
+      } ${className}`}
     />
   ),
 );

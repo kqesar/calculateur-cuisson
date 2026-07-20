@@ -154,20 +154,23 @@ describe("AutocompleteSelect", () => {
 
     // Arrow down should focus first option
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(screen.getByTestId("autocomplete-select-option-0")).toHaveClass(
-      "bg-blue-100",
+    expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      "cooking-type-option-0",
     );
 
     // Arrow down again should focus second option
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(screen.getByTestId("autocomplete-select-option-1")).toHaveClass(
-      "bg-blue-100",
+    expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      "cooking-type-option-1",
     );
 
     // Arrow up should go back to first option
     fireEvent.keyDown(input, { key: "ArrowUp" });
-    expect(screen.getByTestId("autocomplete-select-option-0")).toHaveClass(
-      "bg-blue-100",
+    expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      "cooking-type-option-0",
     );
   });
 
@@ -185,14 +188,16 @@ describe("AutocompleteSelect", () => {
     fireEvent.keyDown(input, { key: "ArrowDown" }); // Index 4
     fireEvent.keyDown(input, { key: "ArrowDown" }); // Should wrap to 0
 
-    expect(screen.getByTestId("autocomplete-select-option-0")).toHaveClass(
-      "bg-blue-100",
+    expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      "cooking-type-option-0",
     );
 
     // Arrow up from first option should wrap to last
     fireEvent.keyDown(input, { key: "ArrowUp" });
-    expect(screen.getByTestId("autocomplete-select-option-4")).toHaveClass(
-      "bg-blue-100",
+    expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      "cooking-type-option-4",
     );
   });
 
@@ -321,7 +326,6 @@ describe("AutocompleteSelect", () => {
     const input = screen.getByTestId("autocomplete-select");
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAttribute("aria-describedby", "cooking-type-error");
-    expect(input).toHaveClass("border-red-500");
   });
 
   it("should apply custom className", () => {
@@ -338,7 +342,7 @@ describe("AutocompleteSelect", () => {
     fireEvent.focus(input);
 
     const selectedOption = screen.getByTestId("autocomplete-select-option-0");
-    expect(selectedOption).toHaveClass("bg-blue-50", "font-medium");
+    expect(selectedOption).toHaveAttribute("aria-selected", "true");
   });
 
   it("should handle empty options array", () => {
@@ -375,17 +379,16 @@ describe("AutocompleteSelect", () => {
     fireEvent.focus(input);
     fireEvent.keyDown(input, { key: "ArrowDown" }); // Focus first option
 
-    expect(screen.getByTestId("autocomplete-select-option-0")).toHaveClass(
-      "bg-blue-100",
+    expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      "cooking-type-option-0",
     );
 
     // Change search term should reset focus
     fireEvent.change(input, { target: { value: "B" } });
 
     // No option should be focused now
-    expect(
-      screen.queryByTestId("autocomplete-select-option-0"),
-    ).not.toHaveClass("bg-blue-100");
+    expect(input).not.toHaveAttribute("aria-activedescendant");
   });
 
   it("should handle case-insensitive filtering", () => {
@@ -431,15 +434,18 @@ describe("AutocompleteSelect", () => {
     const toggleButton = screen.getByTestId("autocomplete-select-toggle");
     const svg = toggleButton.querySelector("svg");
 
-    // Initially not rotated
-    expect(svg).not.toHaveClass("rotate-180");
+    // Initially closed
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    const closedClass = svg?.getAttribute("class");
 
     // Open dropdown
     fireEvent.focus(input);
-    expect(svg).toHaveClass("rotate-180");
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    const openClass = svg?.getAttribute("class");
+    expect(openClass).not.toEqual(closedClass);
 
     // Close dropdown
     fireEvent.keyDown(input, { key: "Escape" });
-    expect(svg).not.toHaveClass("rotate-180");
+    expect(input).toHaveAttribute("aria-expanded", "false");
   });
 });

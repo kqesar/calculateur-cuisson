@@ -1,8 +1,9 @@
 import type { ICalculationHistory } from "@/interfaces";
 import { dateToStorageString, generateTimestampId } from "@/lib/dateUtils";
 import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage";
+import { STORAGE_KEYS } from "@/lib/storageKeys";
 
-const HISTORY_STORAGE_KEY = "calculation_history";
+const HISTORY_STORAGE_KEY = STORAGE_KEYS.CALCULATION_HISTORY;
 
 /**
  * Retrieves the calculation history from local storage.

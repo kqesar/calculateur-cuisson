@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage.ts";
-import { getCookingList, getCookingTypeList } from "./useCookingList";
+import { getCookingList, getCookingTypeList } from "./cookingList";
 
 vi.mock("@/lib/storage", () => ({
   getFromLocalStorage: vi.fn(),

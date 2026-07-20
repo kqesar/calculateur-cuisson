@@ -25,12 +25,12 @@ export const FormField = ({
   return (
     <div className={className}>
       <label
-        className="mb-1 block font-medium text-gray-700 text-sm min-[400px]:mb-0 min-[400px]:inline-block min-[400px]:w-[20%] sm:text-base break-words"
+        className="mb-1.5 block font-semibold text-slate-700 text-sm min-[400px]:mb-0 min-[400px]:inline-block min-[400px]:w-[20%] sm:text-base break-words tracking-tight"
         htmlFor={htmlFor}
       >
         {label}
         {required && (
-          <span className="ml-1 text-red-500" title="requis">
+          <span className="ml-1 text-red-500 font-bold" title="requis">
             *
           </span>
         )}
@@ -39,7 +39,7 @@ export const FormField = ({
         {children}
         {error && (
           <p
-            className="mt-1 text-xs text-red-600 sm:text-sm"
+            className="mt-1.5 text-xs text-red-600 sm:text-sm font-medium flex items-center gap-1 animate-in fade-in duration-150"
             data-testid={`${htmlFor}-error`}
             id={errorId}
             role="alert"
@@ -49,7 +49,7 @@ export const FormField = ({
         )}
         {helpText && !error && (
           <p
-            className="mt-1 text-xs text-gray-500 sm:text-sm"
+            className="mt-1.5 text-xs text-slate-500 sm:text-sm"
             data-testid={`${htmlFor}-help`}
             id={helpId}
           >

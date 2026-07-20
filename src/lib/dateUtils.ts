@@ -1,27 +1,50 @@
-import {
-  format,
-  formatDistanceToNow,
-  isToday,
-  isYesterday,
-  parseISO,
-} from "date-fns";
-import { enUS, fr } from "date-fns/locale";
-import { useTranslation } from "react-i18next";
-
 /**
- * Get the appropriate locale for date-fns based on current language
+ * Get the appropriate locale code for date handling based on current language
  */
 export const getDateFnsLocale = (language?: string) => {
-  const lang = language || localStorage.getItem("i18nextLng") || "fr";
-  return lang.startsWith("fr") ? fr : enUS;
+  let lang = language;
+  if (!lang && typeof window !== "undefined" && window.localStorage) {
+    lang = localStorage.getItem("i18nextLng") || "fr";
+  }
+  lang = lang || "fr";
+  const code = lang.startsWith("fr") ? "fr" : "en-US";
+  return { code };
 };
 
-/**
- * Hook to get date-fns locale with reactive updates
- */
-export const useDateFnsLocale = () => {
-  const { i18n } = useTranslation();
-  return getDateFnsLocale(i18n.language);
+const pad = (num: number): string => num.toString().padStart(2, "0");
+
+const parseDateStringOrObject = (date: Date | string): Date | null => {
+  if (typeof date === "string") {
+    // Handle ISO or custom date strings
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) {
+      return null;
+    }
+    return parsed;
+  }
+  if (date instanceof Date && !Number.isNaN(date.getTime())) {
+    return date;
+  }
+  return null;
+};
+
+const checkIsToday = (date: Date): boolean => {
+  const now = new Date();
+  return (
+    date.getDate() === now.getDate() &&
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear()
+  );
+};
+
+const checkIsYesterday = (date: Date): boolean => {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return (
+    date.getDate() === yesterday.getDate() &&
+    date.getMonth() === yesterday.getMonth() &&
+    date.getFullYear() === yesterday.getFullYear()
+  );
 };
 
 /**
@@ -32,40 +55,46 @@ export const formatCalculationDate = (
   date: Date | string,
   language?: string,
 ): string => {
-  const dateObj = typeof date === "string" ? parseISO(date) : date;
-
-  if (!dateObj || Number.isNaN(dateObj.getTime())) {
+  const dateObj = parseDateStringOrObject(date);
+  if (!dateObj) {
     return language?.startsWith("en") ? "Invalid date" : "Date invalide";
   }
 
-  const locale = getDateFnsLocale(language);
+  const localeInfo = getDateFnsLocale(language);
+  const isEn = localeInfo.code === "en-US";
+  const timeStr = `${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
 
-  if (isToday(dateObj)) {
-    const today = language?.startsWith("en") ? "Today at" : "Aujourd'hui à";
-    return `${today} ${format(dateObj, "HH:mm", { locale })}`;
+  if (checkIsToday(dateObj)) {
+    const todayPrefix = isEn ? "Today at" : "Aujourd'hui à";
+    return `${todayPrefix} ${timeStr}`;
   }
 
-  if (isYesterday(dateObj)) {
-    const yesterday = language?.startsWith("en") ? "Yesterday at" : "Hier à";
-    return `${yesterday} ${format(dateObj, "HH:mm", { locale })}`;
+  if (checkIsYesterday(dateObj)) {
+    const yesterdayPrefix = isEn ? "Yesterday at" : "Hier à";
+    return `${yesterdayPrefix} ${timeStr}`;
   }
 
-  // For dates within the last week, show relative time
   const now = new Date();
   const daysDifference = Math.floor(
     (now.getTime() - dateObj.getTime()) / (1000 * 60 * 60 * 24),
   );
 
-  if (daysDifference <= 7) {
-    return formatDistanceToNow(dateObj, {
-      addSuffix: true,
-      locale,
-    });
+  if (daysDifference <= 7 && daysDifference > 0) {
+    try {
+      const rtf = new Intl.RelativeTimeFormat(isEn ? "en" : "fr", {
+        numeric: "always",
+      });
+      return rtf.format(-daysDifference, "day");
+    } catch {
+      return isEn
+        ? `${daysDifference} days ago`
+        : `il y a ${daysDifference} jours`;
+    }
   }
 
-  // For older dates, show full date
-  const atWord = language?.startsWith("en") ? "at" : "à";
-  return format(dateObj, `dd/MM/yyyy '${atWord}' HH:mm`, { locale });
+  const atWord = isEn ? "at" : "à";
+  const dateStr = `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()}`;
+  return `${dateStr} ${atWord} ${timeStr}`;
 };
 
 /**
@@ -75,15 +104,30 @@ export const formatDetailedDate = (
   date: Date | string,
   language?: string,
 ): string => {
-  const dateObj = typeof date === "string" ? parseISO(date) : date;
-
-  if (!dateObj || Number.isNaN(dateObj.getTime())) {
+  const dateObj = parseDateStringOrObject(date);
+  if (!dateObj) {
     return language?.startsWith("en") ? "Invalid date" : "Date invalide";
   }
 
-  const locale = getDateFnsLocale(language);
-  const atWord = language?.startsWith("en") ? "at" : "à";
-  return format(dateObj, `EEEE dd MMMM yyyy '${atWord}' HH:mm`, { locale });
+  const localeInfo = getDateFnsLocale(language);
+  const isEn = localeInfo.code === "en-US";
+  const timeStr = `${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+  const atWord = isEn ? "at" : "à";
+
+  try {
+    const dateFormatted = new Intl.DateTimeFormat(isEn ? "en-GB" : "fr-FR", {
+      day: "2-digit",
+      month: "long",
+      weekday: "long",
+      year: "numeric",
+    })
+      .format(dateObj)
+      .replace(/,/g, "");
+    return `${dateFormatted} ${atWord} ${timeStr}`;
+  } catch {
+    const dateStr = `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()}`;
+    return `${dateStr} ${atWord} ${timeStr}`;
+  }
 };
 
 /**
@@ -93,42 +137,25 @@ export const formatCompactDate = (
   date: Date | string,
   language?: string,
 ): string => {
-  const dateObj = typeof date === "string" ? parseISO(date) : date;
-
-  if (!dateObj || Number.isNaN(dateObj.getTime())) {
+  const dateObj = parseDateStringOrObject(date);
+  if (!dateObj) {
     return "N/A";
   }
 
-  const locale = getDateFnsLocale(language);
+  const localeInfo = getDateFnsLocale(language);
+  const isEn = localeInfo.code === "en-US";
+  const timeStr = `${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
 
-  if (isToday(dateObj)) {
-    return format(dateObj, "HH:mm", { locale });
+  if (checkIsToday(dateObj)) {
+    return timeStr;
   }
 
-  if (isYesterday(dateObj)) {
-    const yesterday = language?.startsWith("en") ? "Yesterday" : "Hier";
-    return `${yesterday} ${format(dateObj, "HH:mm", { locale })}`;
+  if (checkIsYesterday(dateObj)) {
+    const yesterdayPrefix = isEn ? "Yesterday" : "Hier";
+    return `${yesterdayPrefix} ${timeStr}`;
   }
 
-  return format(dateObj, "dd/MM HH:mm", { locale });
-};
-
-/**
- * Enhanced date formatter that respects current locale
- */
-export const formatDateWithLocale = (
-  date: Date | string,
-  pattern: string = "dd/MM/yyyy HH:mm",
-  language?: string,
-): string => {
-  const dateObj = typeof date === "string" ? parseISO(date) : date;
-
-  if (!dateObj || Number.isNaN(dateObj.getTime())) {
-    return language?.startsWith("en") ? "Invalid date" : "Date invalide";
-  }
-
-  const locale = getDateFnsLocale(language);
-  return format(dateObj, pattern, { locale });
+  return `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)} ${timeStr}`;
 };
 
 /**
@@ -136,13 +163,6 @@ export const formatDateWithLocale = (
  */
 export const dateToStorageString = (date: Date): string => {
   return date.toISOString();
-};
-
-/**
- * Convert an ISO string from storage back to Date object
- */
-export const dateFromStorageString = (dateString: string): Date => {
-  return parseISO(dateString);
 };
 
 /**

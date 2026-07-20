@@ -1,26 +1,22 @@
 import i18n from "i18next";
+import resourcesToBackend from "i18next-resources-to-backend";
 import { initReactI18next } from "react-i18next";
-import Messages_en from "../public/translations/Messages_en.json";
-// Import des fichiers de traduction
-import Messages_fr from "../public/translations/Messages_fr.json";
 
-const resources = {
-  en: {
-    translation: Messages_en,
-  },
-  fr: {
-    translation: Messages_fr,
-  },
-};
-
-i18n.use(initReactI18next).init({
-  debug: false,
-  fallbackLng: "fr",
-  interpolation: {
-    escapeValue: false,
-  },
-  lng: "fr", // langue par défaut
-  resources,
-});
+i18n
+  .use(initReactI18next)
+  .use(
+    resourcesToBackend(
+      (language: string) =>
+        import(`../public/translations/Messages_${language}.json`),
+    ),
+  )
+  .init({
+    debug: false,
+    fallbackLng: "fr",
+    interpolation: {
+      escapeValue: false,
+    },
+    lng: "fr", // langue par défaut
+  });
 
 export default i18n;

@@ -11,7 +11,9 @@ describe("useTimer", () => {
   });
 
   afterEach(() => {
-    vi.runOnlyPendingTimers();
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
     vi.useRealTimers();
     vi.useFakeTimers();
   });

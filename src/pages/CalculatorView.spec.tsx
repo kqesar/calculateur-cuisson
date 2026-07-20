@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ICooking } from "@/interfaces";
-import * as cookingListStore from "@/store/useCookingList";
+import * as cookingListStore from "@/store/cookingList";
 import { CalculatorView } from "./CalculatorView";
 
 // Mock des modules
-vi.mock("@/store/useCookingList");
+vi.mock("@/store/cookingList");
 
 // Mock de react-i18next
 vi.mock("react-i18next", () => ({
@@ -19,17 +19,48 @@ vi.mock("react-i18next", () => ({
 
 // Mock components to simplify testing
 vi.mock("@/components/InformationRow", () => ({
-  InformationRow: () => (
+  InformationRow: ({ onUpdate }: { onUpdate: () => void }) => (
     <tr data-testid="information-row">
-      <td>Mock Row</td>
+      <td>
+        <button
+          data-testid="trigger-row-update"
+          onClick={onUpdate}
+          type="button"
+        >
+          Update Row
+        </button>
+      </td>
     </tr>
   ),
 }));
 
 vi.mock("@/components/TableRowCreationCooking", () => ({
-  TableRowCreationCooking: () => (
+  TableRowCreationCooking: ({
+    onAction,
+    onCancel,
+  }: {
+    onAction: (c: ICooking) => void;
+    onCancel: () => void;
+  }) => (
     <tr data-testid="creation-row">
-      <td>Mock Creation Row</td>
+      <td>
+        <button
+          data-testid="trigger-create-action"
+          onClick={() =>
+            onAction({ duration: 45, name: "New Dish", weight: 1000 })
+          }
+          type="button"
+        >
+          Create Dish
+        </button>
+        <button
+          data-testid="trigger-create-cancel"
+          onClick={onCancel}
+          type="button"
+        >
+          Cancel Create
+        </button>
+      </td>
     </tr>
   ),
 }));
@@ -206,12 +237,33 @@ describe("CalculatorView", () => {
 
     render(<CalculatorView />);
 
-    // Initialement une seule ligne
-    const rows = screen.getAllByTestId("information-row");
-    expect(rows).toHaveLength(1);
+    const updateButton = screen.getByTestId("trigger-row-update");
+    fireEvent.click(updateButton);
 
-    // Vérifier que le composant peut gérer les mises à jour
-    const informationRow = screen.getByTestId("information-row");
-    expect(informationRow).toBeInTheDocument();
+    expect(cookingListStore.getCookingList).toHaveBeenCalled();
+  });
+
+  it("should handle onAction when creation row creates a cooking item", () => {
+    vi.mocked(cookingListStore.getCookingList).mockReturnValue([
+      { duration: 60, name: "Poulet", weight: 1500 },
+    ]);
+
+    render(<CalculatorView />);
+
+    fireEvent.click(screen.getByText("actions_add_cooking"));
+    expect(screen.getByTestId("trigger-create-action")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("trigger-create-action"));
+    expect(screen.queryByTestId("creation-row")).not.toBeInTheDocument();
+  });
+
+  it("should handle onCancel when creation row is cancelled", () => {
+    render(<CalculatorView />);
+
+    fireEvent.click(screen.getByText("actions_add_cooking"));
+    expect(screen.getByTestId("trigger-create-cancel")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("trigger-create-cancel"));
+    expect(screen.queryByTestId("creation-row")).not.toBeInTheDocument();
   });
 });

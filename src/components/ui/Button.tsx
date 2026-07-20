@@ -1,14 +1,9 @@
-import {
-  type ButtonHTMLAttributes,
-  type ReactNode,
-  useEffect,
-  useState,
-} from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 /**
  * Type for button variants.
  */
-type ButtonVariant = "success" | "danger" | "warning";
+type ButtonVariant = "success" | "danger" | "warning" | "primary" | "secondary";
 
 /**
  * Type for button sizes.
@@ -33,54 +28,42 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export const Button = ({
   children,
-  size,
-  className,
-  variant,
+  size = "medium",
+  className = "",
+  variant = "success",
   "data-testid": dataTestId,
   ...attributes
 }: ButtonProps) => {
-  const [cssVariant, setCssVariant] = useState("");
-  const [cssSize, setCssSize] = useState("");
-
-  useEffect(() => {
+  const getVariantClasses = () => {
     switch (variant) {
-      case "success":
-        setCssVariant(
-          "bg-green-600 hover:bg-green-700 text-white disabled:hover:bg-green-600",
-        );
-        break;
       case "danger":
-        setCssVariant("bg-red-600 hover:bg-red-700 text-white");
-        break;
+        return "bg-rose-600 hover:bg-rose-500 text-white shadow-sm hover:shadow-rose-500/20";
       case "warning":
-        setCssVariant(
-          "bg-orange-600 hover:bg-orange-700 text-white disabled:hover:bg-orange-600",
-        );
-        break;
+        return "bg-amber-600 hover:bg-amber-500 text-white shadow-sm hover:shadow-amber-500/20";
+      case "primary":
+        return "bg-blue-600 hover:bg-blue-500 text-white shadow-sm hover:shadow-blue-500/20";
+      case "secondary":
+        return "bg-slate-200 hover:bg-slate-300 text-slate-800";
       default:
-        setCssVariant(
-          "bg-green-600 hover:bg-green-700 text-white disabled:hover:bg-green-600",
-        );
+        return "bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm hover:shadow-emerald-500/20";
     }
-  }, [variant]);
+  };
 
-  useEffect(() => {
+  const getSizeClasses = () => {
     switch (size) {
       case "small":
-        setCssSize("py-1.5 px-3 text-sm");
-        break;
+        return "py-1.5 px-3 text-xs sm:text-sm rounded-lg";
       case "large":
-        setCssSize("py-3 px-6 text-lg");
-        break;
+        return "py-3 px-6 text-base sm:text-lg rounded-xl";
       default:
-        setCssSize("py-2 px-4");
+        return "py-2 px-4 text-sm sm:text-base rounded-xl";
     }
-  }, [size]);
+  };
 
   return (
     <button
       {...attributes}
-      className={`transform rounded font-bold transition duration-300 ease-in-out hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50 ${cssVariant} ${cssSize} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${getVariantClasses()} ${getSizeClasses()} ${className}`}
       data-testid={dataTestId || "button"}
     >
       {children}
