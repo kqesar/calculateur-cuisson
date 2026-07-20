@@ -1,5 +1,10 @@
 import type React from "react";
-import { useDateFormatter } from "@/lib/useDateFormatter";
+import { useTranslation } from "react-i18next";
+import {
+  formatCalculationDate,
+  formatCompactDate,
+  formatDetailedDate,
+} from "@/lib/dateUtils";
 
 interface DateDisplayProps {
   date: Date | string;
@@ -10,7 +15,7 @@ interface DateDisplayProps {
 }
 
 /**
- * Composant réutilisable pour afficher des dates formatées
+ * Composant réutilisable pour afficher des dates formatées avec style soigné
  */
 export const DateDisplay: React.FC<DateDisplayProps> = ({
   date,
@@ -19,27 +24,31 @@ export const DateDisplay: React.FC<DateDisplayProps> = ({
   className = "",
   "data-testid": testId,
 }) => {
-  const { formatCalculationDate, formatDetailedDate, formatCompactDate } =
-    useDateFormatter();
+  const { i18n } = useTranslation();
+  const lang = i18n.language;
 
   const getFormattedDate = () => {
     switch (format) {
       case "detailed":
-        return formatDetailedDate(date);
+        return formatDetailedDate(date, lang);
       case "compact":
-        return formatCompactDate(date);
+        return formatCompactDate(date, lang);
       default:
-        return formatCalculationDate(date);
+        return formatCalculationDate(date, lang);
     }
   };
 
   const getTooltipText = () => {
     if (!showTooltip || format === "detailed") return undefined;
-    return formatDetailedDate(date);
+    return formatDetailedDate(date, lang);
   };
 
   return (
-    <span className={className} data-testid={testId} title={getTooltipText()}>
+    <span
+      className={`inline-flex items-center font-medium transition-colors ${className}`}
+      data-testid={testId}
+      title={getTooltipText()}
+    >
       {getFormattedDate()}
     </span>
   );

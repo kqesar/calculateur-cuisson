@@ -66,7 +66,7 @@ export const useTimer = (
         setTimeRemaining(remaining);
         onTick?.(remaining);
       }
-    }, 100); // Update every 100ms for smooth progress
+    }, 1000); // Update every 1000ms, Date.now() ensures accuracy
   }, [timeRemaining, duration, onComplete, onTick, clearTimer]);
 
   // Mettre en pause
@@ -99,7 +99,7 @@ export const useTimer = (
         setTimeRemaining(remaining);
         onTick?.(remaining);
       }
-    }, 100);
+    }, 1000);
   }, [status, timeRemaining, duration, onComplete, onTick, clearTimer]);
 
   // Arrêter

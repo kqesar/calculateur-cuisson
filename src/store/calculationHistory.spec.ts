@@ -4,15 +4,16 @@ import {
   clearCalculationHistory,
   getCalculationHistory,
   removeCalculationFromHistory,
+  removeMultipleCalculationsFromHistory,
   saveCalculationToHistory,
-} from "./useCalculationHistory";
+} from "./calculationHistory";
 
 vi.mock("@/lib/storage", () => ({
   getFromLocalStorage: vi.fn(),
   setDataToLocalStorage: vi.fn(),
 }));
 
-describe("useCalculationHistory", () => {
+describe("calculationHistory", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -117,6 +118,49 @@ describe("useCalculationHistory", () => {
       expect(Array.isArray(data)).toBe(true);
       expect(data as Array<unknown>).toHaveLength(1);
       expect((data as Array<{ id: string }>)[0].id).toBe("2");
+    });
+  });
+
+  describe("removeMultipleCalculationsFromHistory", () => {
+    it("removes multiple calculations by their ids", () => {
+      const existingHistory = [
+        {
+          calculatedAt: "2024-01-01T00:00:00.000Z",
+          cookingType: "Poulet",
+          duration: 90,
+          id: "1",
+          weight: 1.5,
+        },
+        {
+          calculatedAt: "2024-01-01T00:00:00.000Z",
+          cookingType: "Boeuf",
+          duration: 120,
+          id: "2",
+          weight: 2,
+        },
+        {
+          calculatedAt: "2024-01-01T00:00:00.000Z",
+          cookingType: "Porc",
+          duration: 60,
+          id: "3",
+          weight: 1,
+        },
+      ];
+      vi.mocked(getFromLocalStorage).mockReturnValue(existingHistory);
+
+      removeMultipleCalculationsFromHistory(["1", "3"]);
+
+      const [key, data] = vi.mocked(setDataToLocalStorage).mock.calls[0];
+      expect(key).toBe("calculation_history");
+      expect(data as Array<{ id: string }>).toEqual([
+        {
+          calculatedAt: "2024-01-01T00:00:00.000Z",
+          cookingType: "Boeuf",
+          duration: 120,
+          id: "2",
+          weight: 2,
+        },
+      ]);
     });
   });
 

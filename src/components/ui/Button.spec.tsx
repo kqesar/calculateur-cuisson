@@ -1,56 +1,82 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { vi } from "vitest";
 import { Button } from "./Button";
 import "@testing-library/jest-dom";
-import { vi } from "vitest";
 
 describe("Button Component", () => {
-  it("renders the button with children", () => {
+  it("renders the button with children and default role", () => {
     render(<Button>Click Me</Button>);
-    expect(screen.getByText("Click Me")).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Click Me" });
+    expect(button).toBeInTheDocument();
+    expect(button).not.toBeDisabled();
   });
 
-  it("applies the success variant styles", () => {
-    render(<Button variant="success">Success</Button>);
-    const button = screen.getByText("Success");
-    expect(button).toHaveClass("bg-green-600 hover:bg-green-700 text-white");
+  it("applies distinct styling for different variants without locking to exact CSS colors", () => {
+    const { rerender } = render(<Button variant="success">Button</Button>);
+    const successClass = screen.getByRole("button", {
+      name: "Button",
+    }).className;
+
+    rerender(<Button variant="danger">Button</Button>);
+    const dangerClass = screen.getByRole("button", {
+      name: "Button",
+    }).className;
+
+    rerender(<Button variant="warning">Button</Button>);
+    const warningClass = screen.getByRole("button", {
+      name: "Button",
+    }).className;
+
+    expect(dangerClass).not.toEqual(successClass);
+    expect(warningClass).not.toEqual(successClass);
+    expect(dangerClass).not.toEqual(warningClass);
   });
 
-  it("applies the danger variant styles", () => {
-    render(<Button variant="danger">Danger</Button>);
-    const button = screen.getByText("Danger");
-    expect(button).toHaveClass("bg-red-600 hover:bg-red-700 text-white");
-  });
-
-  it("applies the warning variant styles", () => {
-    render(<Button variant="warning">Warning</Button>);
-    const button = screen.getByText("Warning");
-    expect(button).toHaveClass("bg-orange-600 hover:bg-orange-700 text-white");
-  });
-
-  it("applies additional class names", () => {
+  it("applies additional class names along with default styles", () => {
     render(<Button className="extra-class">Extra Class</Button>);
-    const button = screen.getByText("Extra Class");
+    const button = screen.getByRole("button", { name: "Extra Class" });
     expect(button).toHaveClass("extra-class");
   });
 
-  it("handles click events", () => {
+  it("handles click events when enabled", () => {
     const handleClick = vi.fn();
     render(<Button onClick={handleClick}>Click Me</Button>);
-    fireEvent.click(screen.getByText("Click Me"));
+    fireEvent.click(screen.getByRole("button", { name: "Click Me" }));
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
-  it("disables the button", () => {
-    render(<Button disabled>Disabled</Button>);
-    const button = screen.getByText("Disabled");
+  it("disables the button and prevents onClick handlers from firing", () => {
+    const handleClick = vi.fn();
+    render(
+      <Button disabled onClick={handleClick}>
+        Disabled
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Disabled" });
     expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(handleClick).not.toHaveBeenCalled();
   });
 
-  it("applies disabled styles", () => {
-    render(<Button disabled>Disabled</Button>);
-    const button = screen.getByText("Disabled");
-    expect(button).toHaveClass(
-      "disabled:cursor-not-allowed disabled:opacity-50",
+  it("supports HTML attributes like type and aria-label", () => {
+    render(
+      <Button aria-label="Submit form" type="submit">
+        Submit
+      </Button>,
     );
+    const button = screen.getByRole("button", { name: "Submit form" });
+    expect(button).toHaveAttribute("type", "submit");
+  });
+
+  it("renders small size with distinct classes compared to default size", () => {
+    const { rerender } = render(<Button size="medium">Button</Button>);
+    const defaultClass = screen.getByRole("button", {
+      name: "Button",
+    }).className;
+
+    rerender(<Button size="small">Button</Button>);
+    const smallClass = screen.getByRole("button", { name: "Button" }).className;
+
+    expect(smallClass).not.toEqual(defaultClass);
   });
 });

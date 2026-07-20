@@ -9,7 +9,7 @@ vi.mock("@/lib/duration", () => ({
 }));
 
 // Mock du store
-vi.mock("@/store/useCalculationHistory", () => ({
+vi.mock("@/store/calculationHistory", () => ({
   clearCalculationHistory: vi.fn(),
   removeCalculationFromHistory: vi.fn(),
   removeMultipleCalculationsFromHistory: vi.fn(),
@@ -119,7 +119,7 @@ describe("CalculationHistory", () => {
 
   it("should call onUpdate when deleting an item", async () => {
     const { removeCalculationFromHistory } = await import(
-      "@/store/useCalculationHistory"
+      "@/store/calculationHistory"
     );
 
     render(<CalculationHistory {...defaultProps} />);
@@ -133,7 +133,7 @@ describe("CalculationHistory", () => {
 
   it("should call onUpdate when clearing history", async () => {
     const { clearCalculationHistory } = await import(
-      "@/store/useCalculationHistory"
+      "@/store/calculationHistory"
     );
 
     render(<CalculationHistory {...defaultProps} />);
@@ -231,7 +231,7 @@ describe("CalculationHistory", () => {
 
     it("should delete selected items", async () => {
       const { removeMultipleCalculationsFromHistory } = await import(
-        "@/store/useCalculationHistory"
+        "@/store/calculationHistory"
       );
 
       render(<CalculationHistory {...defaultProps} />);

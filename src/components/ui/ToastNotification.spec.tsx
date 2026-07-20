@@ -1,27 +1,32 @@
 import { render, screen } from "@testing-library/react";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { vi } from "vitest";
 import { showToast, ToastNotification } from "./ToastNotification";
 import "@testing-library/jest-dom";
 
-vi.mock("react-toastify", () => ({
-  ToastContainer: () => <div>Mocked ToastContainer</div>,
-  toast: vi.fn(),
+vi.mock("sonner", () => ({
+  Toaster: () => <div data-testid="sonner-toaster">Mocked Toaster</div>,
+  toast: Object.assign(vi.fn(), {
+    error: vi.fn(),
+    info: vi.fn(),
+    success: vi.fn(),
+    warning: vi.fn(),
+  }),
 }));
 
 describe("ToastNotification Component", () => {
-  it("renders the ToastContainer", () => {
+  it("renders the Toaster", () => {
     render(<ToastNotification />);
-    expect(screen.getByText("Mocked ToastContainer")).toBeInTheDocument();
+    expect(screen.getByTestId("sonner-toaster")).toBeInTheDocument();
   });
 
   it("shows success toast with correct message", () => {
     showToast("Success message", "success");
-    expect(toast).toHaveBeenCalledWith("Success message", { type: "success" });
+    expect(toast.success).toHaveBeenCalledWith("Success message");
   });
 
   it("shows error toast with correct message", () => {
     showToast("Error message", "error");
-    expect(toast).toHaveBeenCalledWith("Error message", { type: "error" });
+    expect(toast.error).toHaveBeenCalledWith("Error message");
   });
 });

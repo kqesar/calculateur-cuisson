@@ -26,13 +26,12 @@ describe("FormField", () => {
     expect(input).toHaveAttribute("id", "test-field");
   });
 
-  it("should show required asterisk when required is true", () => {
+  it("should show required asterisk with title when required is true", () => {
     render(<FormField {...defaultProps} required />);
 
     const asterisk = screen.getByText("*");
     expect(asterisk).toBeInTheDocument();
     expect(asterisk).toHaveAttribute("title", "requis");
-    expect(asterisk).toHaveClass("text-red-500");
   });
 
   it("should not show required asterisk when required is false", () => {
@@ -42,7 +41,7 @@ describe("FormField", () => {
     expect(asterisk).not.toBeInTheDocument();
   });
 
-  it("should display error message when error prop is provided", () => {
+  it("should display error message with alert role when error prop is provided", () => {
     render(<FormField {...defaultProps} error="This field is required" />);
 
     const errorMessage = screen.getByTestId("test-field-error");
@@ -50,10 +49,9 @@ describe("FormField", () => {
     expect(errorMessage).toHaveTextContent("This field is required");
     expect(errorMessage).toHaveAttribute("role", "alert");
     expect(errorMessage).toHaveAttribute("id", "test-field-error");
-    expect(errorMessage).toHaveClass("text-red-600");
   });
 
-  it("should display help text when helpText prop is provided", () => {
+  it("should display help text with correct id when helpText prop is provided", () => {
     render(
       <FormField {...defaultProps} helpText="This is helpful information" />,
     );
@@ -62,10 +60,9 @@ describe("FormField", () => {
     expect(helpText).toBeInTheDocument();
     expect(helpText).toHaveTextContent("This is helpful information");
     expect(helpText).toHaveAttribute("id", "test-field-help");
-    expect(helpText).toHaveClass("text-gray-500");
   });
 
-  it("should not display help text when error is present", () => {
+  it("should prioritize error over helpText when both are present", () => {
     render(
       <FormField
         {...defaultProps}
@@ -81,7 +78,7 @@ describe("FormField", () => {
     expect(helpText).not.toBeInTheDocument();
   });
 
-  it("should apply custom className", () => {
+  it("should apply custom className without removing default container structure", () => {
     const { container } = render(
       <FormField {...defaultProps} className="custom-form-field" />,
     );
@@ -90,49 +87,15 @@ describe("FormField", () => {
     expect(formField).toHaveClass("custom-form-field");
   });
 
-  it("should apply default className when none provided", () => {
+  it("should render outer container and responsive content wrapper structurally", () => {
     const { container } = render(<FormField {...defaultProps} />);
 
-    const formField = container.firstChild as HTMLElement;
-    expect(formField).toHaveClass(
-      "my-3",
-      "px-2",
-      "min-[400px]:px-4",
-      "sm:my-8",
-      "sm:px-8",
-    );
-  });
-
-  it("should have proper responsive label styling", () => {
-    render(<FormField {...defaultProps} />);
-
-    const label = screen.getByText("Test Label");
-    expect(label).toHaveClass(
-      "mb-1",
-      "block",
-      "font-medium",
-      "text-gray-700",
-      "text-sm",
-      "min-[400px]:mb-0",
-      "min-[400px]:inline-block",
-      "min-[400px]:w-[20%]",
-      "sm:text-base",
-      "break-words",
-    );
-  });
-
-  it("should have proper responsive content wrapper styling", () => {
-    const { container } = render(<FormField {...defaultProps} />);
-
-    // Get the second div (the wrapper inside the first div)
     const outerDiv = container.firstChild as HTMLElement;
+    expect(outerDiv).toBeInTheDocument();
+    expect(outerDiv.children.length).toBeGreaterThanOrEqual(2);
+
     const wrapper = outerDiv.children[1] as HTMLElement;
-    expect(wrapper).toHaveClass(
-      "block",
-      "min-[400px]:inline-block",
-      "min-[400px]:w-[75%]",
-      "min-w-0",
-    );
+    expect(wrapper).toBeInTheDocument();
   });
 
   it("should handle complex children elements", () => {

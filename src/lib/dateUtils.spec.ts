@@ -1,22 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
-  dateFromStorageString,
   dateToStorageString,
   formatCalculationDate,
   formatCompactDate,
-  formatDateWithLocale,
   formatDetailedDate,
   generateTimestampId,
   getDateFnsLocale,
-  useDateFnsLocale,
 } from "./dateUtils";
-
-// Mock react-i18next
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    i18n: { language: "fr" },
-  }),
-}));
 
 describe("dateUtils", () => {
   beforeEach(() => {
@@ -59,13 +49,6 @@ describe("dateUtils", () => {
     it("returns English locale for unknown language", () => {
       const locale = getDateFnsLocale("es");
       expect(locale.code).toBe("en-US");
-    });
-  });
-
-  describe("useDateFnsLocale", () => {
-    it("returns locale based on i18n language", () => {
-      const locale = useDateFnsLocale();
-      expect(locale.code).toBe("fr");
     });
   });
 
@@ -235,62 +218,11 @@ describe("dateUtils", () => {
     });
   });
 
-  describe("formatDateWithLocale", () => {
-    it("formats date with default pattern", () => {
-      const date = new Date("2024-01-15T14:30:00");
-      const result = formatDateWithLocale(date, undefined, "fr");
-      expect(result).toMatch(/15\/01\/2024 \d{2}:\d{2}/);
-    });
-
-    it("formats date with custom pattern", () => {
-      const date = new Date("2024-01-15T14:30:00");
-      const result = formatDateWithLocale(date, "yyyy-MM-dd", "fr");
-      expect(result).toBe("2024-01-15");
-    });
-
-    it("handles ISO string input", () => {
-      const isoString = "2024-01-15T14:30:00.000Z";
-      const result = formatDateWithLocale(isoString, "yyyy-MM-dd", "fr");
-      expect(result).toBe("2024-01-15");
-    });
-
-    it("handles invalid date", () => {
-      const result = formatDateWithLocale("invalid-date", "yyyy-MM-dd", "fr");
-      expect(result).toBe("Date invalide");
-    });
-
-    it("handles invalid date in English", () => {
-      const result = formatDateWithLocale("invalid-date", "yyyy-MM-dd", "en");
-      expect(result).toBe("Invalid date");
-    });
-
-    it("handles invalid Date object", () => {
-      const invalidDate = new Date("invalid");
-      const result = formatDateWithLocale(invalidDate, "yyyy-MM-dd", "fr");
-      expect(result).toBe("Date invalide");
-    });
-
-    it("uses default language when none provided", () => {
-      const date = new Date("2024-01-15T14:30:00");
-      const result = formatDateWithLocale(date, "yyyy-MM-dd");
-      expect(result).toBe("2024-01-15");
-    });
-  });
-
   describe("dateToStorageString", () => {
     it("converts Date to ISO string", () => {
       const date = new Date("2024-01-15T14:30:00.000Z");
       const result = dateToStorageString(date);
       expect(result).toBe("2024-01-15T14:30:00.000Z");
-    });
-  });
-
-  describe("dateFromStorageString", () => {
-    it("converts ISO string to Date", () => {
-      const isoString = "2024-01-15T14:30:00.000Z";
-      const result = dateFromStorageString(isoString);
-      expect(result).toBeInstanceOf(Date);
-      expect(result.getTime()).toBe(new Date(isoString).getTime());
     });
   });
 

@@ -23,7 +23,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 8
+          version: 10
 
       - name: Setup pnpm cache
         uses: actions/cache@v4
@@ -34,7 +34,7 @@ jobs:
             ${{ runner.os }}-pnpm-store-
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Lint code
         run: pnpm lint
@@ -43,4 +43,4 @@ jobs:
         run: pnpm build
 
       - name: Run tests
-        run: pnpm test --reporter=basic
+        run: pnpm test

@@ -15,6 +15,12 @@ export default defineConfig({
     coverage: {
       exclude: ["src/interfaces", "src/vite-*.ts", "src/main.tsx"],
       include: ["src"],
+      thresholds: {
+        branches: 77,
+        functions: 78,
+        lines: 78,
+        statements: 78,
+      },
     },
     environment: "jsdom",
     globals: true,

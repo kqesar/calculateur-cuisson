@@ -2,11 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ICooking } from "@/interfaces";
 import * as duration from "@/lib/duration";
-import * as cookingListStore from "@/store/useCookingList";
+import * as cookingListStore from "@/store/cookingList";
 import { CookingCalculation } from "./CookingCalculation";
 
 // Mock des modules
-vi.mock("@/store/useCookingList");
+vi.mock("@/store/cookingList");
 vi.mock("@/lib/duration");
 
 // Mock de react-i18next

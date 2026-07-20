@@ -2,12 +2,16 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DateDisplay } from "./DateDisplay";
 
-// Mock du hook useDateFormatter
-vi.mock("@/lib/useDateFormatter", () => ({
-  useDateFormatter: () => ({
-    formatCalculationDate: vi.fn((date) => `Calculation: ${date}`),
-    formatCompactDate: vi.fn((date) => `Compact: ${date}`),
-    formatDetailedDate: vi.fn((date) => `Detailed: ${date}`),
+// Mock de dateUtils et react-i18next
+vi.mock("@/lib/dateUtils", () => ({
+  formatCalculationDate: vi.fn((date) => `Calculation: ${date}`),
+  formatCompactDate: vi.fn((date) => `Compact: ${date}`),
+  formatDetailedDate: vi.fn((date) => `Detailed: ${date}`),
+}));
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    i18n: { language: "fr" },
   }),
 }));
 

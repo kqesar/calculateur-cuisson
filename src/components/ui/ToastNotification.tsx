@@ -1,21 +1,25 @@
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { Toaster, toast } from "sonner";
 
-export const showToast = (message: string, type: "success" | "error") => {
-  toast(message, { type });
+export const showToast = (
+  message: string,
+  type: "success" | "error" | "info" | "warning" = "info",
+) => {
+  switch (type) {
+    case "success":
+      toast.success(message);
+      break;
+    case "error":
+      toast.error(message);
+      break;
+    case "warning":
+      toast.warning(message);
+      break;
+    default:
+      toast(message);
+      break;
+  }
 };
 
 export const ToastNotification = () => (
-  <ToastContainer
-    autoClose={3000}
-    closeOnClick
-    draggable
-    hideProgressBar={false}
-    newestOnTop={false}
-    pauseOnFocusLoss
-    pauseOnHover
-    position="top-right"
-    rtl={false}
-    theme="dark"
-  />
+  <Toaster position="bottom-right" richColors theme="system" />
 );
