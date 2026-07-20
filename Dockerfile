@@ -1,8 +1,8 @@
 # Étape de build
 FROM node:20-alpine AS build-stage
 
-# Activation de Corepack pour utiliser la version native et rapide de pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Installation explicite de pnpm@10 (même version qu'en CI et en local pour la compatibilité lockfile)
+RUN npm install -g pnpm@10
 
 WORKDIR /usr/src/app
 
