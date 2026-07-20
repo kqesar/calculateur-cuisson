@@ -1,5 +1,6 @@
 import type { ICooking } from "@/interfaces";
 import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage";
+import { STORAGE_KEYS } from "@/lib/storageKeys";
 
 /**
  * Retrieves the cooking list from local storage. If no data is found,
@@ -9,7 +10,7 @@ import { getFromLocalStorage, setDataToLocalStorage } from "@/lib/storage";
  * or an empty array if no data is found.
  */
 export const getCookingList = (): ICooking[] => {
-  const cuissons = getFromLocalStorage<ICooking[]>("cuissons");
+  const cuissons = getFromLocalStorage<ICooking[]>(STORAGE_KEYS.COOKING_LIST);
 
   // Vérifier que cuissons est un tableau valide
   if (cuissons && Array.isArray(cuissons)) {
@@ -18,7 +19,7 @@ export const getCookingList = (): ICooking[] => {
 
   // Initialiser avec un tableau vide si pas de données ou données invalides
   const defaultCookingList: ICooking[] = [];
-  setDataToLocalStorage("cuissons", defaultCookingList);
+  setDataToLocalStorage(STORAGE_KEYS.COOKING_LIST, defaultCookingList);
   return defaultCookingList;
 };
 

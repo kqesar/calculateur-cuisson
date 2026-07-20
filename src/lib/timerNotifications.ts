@@ -35,7 +35,11 @@ export class TimerNotificationService {
 
   // Demander la permission pour les notifications
   async requestPermission(): Promise<NotificationPermission> {
-    if (!("Notification" in window)) {
+    if (
+      !("Notification" in window) ||
+      typeof Notification !== "function" ||
+      typeof Notification.requestPermission !== "function"
+    ) {
       console.warn("Ce navigateur ne supporte pas les notifications");
       return "denied";
     }
@@ -221,7 +225,11 @@ export class TimerNotificationService {
 
   // Afficher une notification système
   showNotification(options: TimerNotificationOptions): Notification | null {
-    if (!this.hasPermission || !("Notification" in window)) {
+    if (
+      !this.hasPermission ||
+      !("Notification" in window) ||
+      typeof Notification !== "function"
+    ) {
       return null;
     }
 
@@ -283,20 +291,29 @@ export class TimerNotificationService {
   }
 }
 
-// Instance singleton
-export const timerNotificationService = new TimerNotificationService();
+// Lazy singleton - n'est créé qu'à la première utilisation
+let _timerNotificationService: TimerNotificationService | null = null;
+export const getTimerNotificationService = (): TimerNotificationService => {
+  if (!_timerNotificationService) {
+    _timerNotificationService = new TimerNotificationService();
+  }
+  return _timerNotificationService;
+};
 
 // Hook pour utiliser le service dans les composants React
 export const useTimerNotifications = () => {
   return {
     notifyCookingComplete: (cookingType: string, duration: string) =>
-      timerNotificationService.notifyCookingComplete(cookingType, duration),
+      getTimerNotificationService().notifyCookingComplete(
+        cookingType,
+        duration,
+      ),
     notifyCookingWarning: (remainingTime: string) =>
-      timerNotificationService.notifyCookingWarning(remainingTime),
-    playAlarmSound: () => timerNotificationService.playAlarmSound(),
-    playPersistentAlarm: () => timerNotificationService.playPersistentAlarm(),
-    playTickSound: () => timerNotificationService.playTickSound(),
-    requestPermission: () => timerNotificationService.requestPermission(),
-    stopPersistentAlarm: () => timerNotificationService.stopPersistentAlarm(),
+      getTimerNotificationService().notifyCookingWarning(remainingTime),
+    playPersistentAlarm: () =>
+      getTimerNotificationService().playPersistentAlarm(),
+    requestPermission: () => getTimerNotificationService().requestPermission(),
+    stopPersistentAlarm: () =>
+      getTimerNotificationService().stopPersistentAlarm(),
   };
 };

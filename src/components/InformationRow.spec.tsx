@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom";
 import type { ICooking } from "@/interfaces";
@@ -42,14 +48,18 @@ const defaultProps = {
 };
 
 // Helper pour render le composant dans une table
-const renderInformationRow = (props = defaultProps) => {
-  return render(
-    <table>
-      <tbody>
-        <InformationRow {...props} />
-      </tbody>
-    </table>,
-  );
+const renderInformationRow = async (props = defaultProps) => {
+  let result: ReturnType<typeof render>;
+  await act(async () => {
+    result = render(
+      <table>
+        <tbody>
+          <InformationRow {...props} />
+        </tbody>
+      </table>,
+    );
+  });
+  return result!;
 };
 
 describe("InformationRow", () => {
@@ -58,28 +68,28 @@ describe("InformationRow", () => {
   });
 
   // Tests de rendu de base
-  it("should render the component with cooking data", () => {
-    renderInformationRow();
+  it("should render the component with cooking data", async () => {
+    await renderInformationRow();
     expect(screen.getByText("Poulet rôti")).toBeInTheDocument();
     expect(screen.getByText("1500")).toBeInTheDocument();
     expect(screen.getByText("60")).toBeInTheDocument();
   });
 
-  it("should render action buttons", () => {
-    renderInformationRow();
+  it("should render action buttons", async () => {
+    await renderInformationRow();
     expect(screen.getByText("actions_edit")).toBeInTheDocument();
     expect(screen.getByText("actions_delete")).toBeInTheDocument();
   });
 
-  it("should apply custom className", () => {
-    renderInformationRow();
+  it("should apply custom className", async () => {
+    await renderInformationRow();
     const row = screen.getByText("Poulet rôti").closest("tr");
     expect(row).toHaveClass("test-class");
   });
 
   // Tests d'interaction - Mode édition
-  it("should enter edit mode when edit button is clicked", () => {
-    renderInformationRow();
+  it("should enter edit mode when edit button is clicked", async () => {
+    await renderInformationRow();
 
     const editButton = screen.getByText("actions_edit");
     act(() => {
@@ -92,8 +102,8 @@ describe("InformationRow", () => {
     expect(screen.getByDisplayValue("60")).toBeInTheDocument();
   });
 
-  it("should show save and cancel buttons in edit mode", () => {
-    renderInformationRow();
+  it("should show save and cancel buttons in edit mode", async () => {
+    await renderInformationRow();
 
     const editButton = screen.getByText("actions_edit");
     act(() => {
@@ -104,8 +114,8 @@ describe("InformationRow", () => {
     expect(screen.getByText("actions_cancel")).toBeInTheDocument();
   });
 
-  it("should exit edit mode when cancel button is clicked", () => {
-    renderInformationRow();
+  it("should exit edit mode when cancel button is clicked", async () => {
+    await renderInformationRow();
 
     // Entrer en mode édition
     const editButton = screen.getByText("actions_edit");
@@ -125,12 +135,12 @@ describe("InformationRow", () => {
   });
 
   // Tests de suppression
-  it("should delete cooking when clicking Supprimer", () => {
+  it("should delete cooking when clicking Supprimer", async () => {
     // Mock avec des données existantes pour permettre la suppression
     vi.mocked(storage.getFromLocalStorage).mockReturnValue([mockCuisson]);
 
     const mockOnUpdate = vi.fn();
-    renderInformationRow({ ...defaultProps, onUpdate: mockOnUpdate });
+    await renderInformationRow({ ...defaultProps, onUpdate: mockOnUpdate });
 
     const deleteButton = screen.getByText("actions_delete");
     act(() => {
@@ -142,32 +152,34 @@ describe("InformationRow", () => {
   });
 
   // Tests de validation
-  it("should validate form fields", () => {
-    renderInformationRow();
+  it("should validate form fields", async () => {
+    await renderInformationRow();
 
     // Entrer en mode édition
     const editButton = screen.getByText("actions_edit");
-    act(() => {
+    await act(async () => {
       fireEvent.click(editButton);
     });
 
     // Vider les champs
     const nameInput = screen.getByDisplayValue("Poulet rôti");
-    act(() => {
+    await act(async () => {
       fireEvent.change(nameInput, { target: { value: "" } });
     });
 
     // Le bouton Valider devrait être désactivé
     const validateButton = screen.getByText("actions_validate");
-    expect(validateButton).toBeDisabled();
+    await waitFor(() => {
+      expect(validateButton).toBeDisabled();
+    });
   });
 
   // Tests de gestion des cas d'erreur
-  it("should handle empty localStorage gracefully", () => {
+  it("should handle empty localStorage gracefully", async () => {
     // Pour ce test, nous voulons tester le cas où localStorage contient une entrée vide mais l'utilisateur essaie quand même de supprimer
     vi.mocked(storage.getFromLocalStorage).mockReturnValue([mockCuisson]); // Au lieu de null/empty, nous avons quand même un élément
     const mockOnUpdate = vi.fn();
-    renderInformationRow({ ...defaultProps, onUpdate: mockOnUpdate });
+    await renderInformationRow({ ...defaultProps, onUpdate: mockOnUpdate });
 
     const deleteButton = screen.getByText("actions_delete");
     act(() => {
@@ -178,12 +190,12 @@ describe("InformationRow", () => {
     expect(mockOnUpdate).toHaveBeenCalled();
   });
 
-  it("should handle deleteRow when index is out of bounds", () => {
+  it("should handle deleteRow when index is out of bounds", async () => {
     // Test le cas où l'index n'existe pas dans le tableau
     vi.mocked(storage.getFromLocalStorage).mockReturnValue([]); // Liste vide
     const mockOnUpdate = vi.fn();
 
-    renderInformationRow({
+    await renderInformationRow({
       ...defaultProps,
       index: 5, // Index qui n'existe pas
       onUpdate: mockOnUpdate,
@@ -199,12 +211,12 @@ describe("InformationRow", () => {
     expect(mockOnUpdate).not.toHaveBeenCalled();
   });
 
-  it("should handle deleteRow when cuisson is undefined", () => {
+  it("should handle deleteRow when cuisson is undefined", async () => {
     // Test le cas où l'élément à l'index est undefined
     vi.mocked(storage.getFromLocalStorage).mockReturnValue([undefined]); // Élément undefined
     const mockOnUpdate = vi.fn();
 
-    renderInformationRow({
+    await renderInformationRow({
       ...defaultProps,
       index: 0, // Index valide mais élément undefined
       onUpdate: mockOnUpdate,

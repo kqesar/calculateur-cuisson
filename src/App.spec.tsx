@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 
@@ -39,85 +39,104 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
+const renderApp = async () => {
+  let result: ReturnType<typeof render>;
+  await act(async () => {
+    result = render(<App />);
+  });
+  return result!;
+};
+
 describe("App", () => {
-  it("should render app header with navigation", () => {
-    render(<App />);
+  it("should render app header with navigation", async () => {
+    await renderApp();
 
     expect(screen.getByText("Calculateur cuisine")).toBeDefined();
     expect(screen.getByText("Cooking Calculator")).toBeDefined();
     expect(screen.getByText("Quick Calc")).toBeDefined();
   });
 
-  it("should show cooking calculator by default", () => {
-    render(<App />);
+  it("should show cooking calculator by default", async () => {
+    await renderApp();
 
-    expect(screen.getByTestId("calculator-view")).toBeDefined();
+    expect(await screen.findByTestId("calculator-view")).toBeDefined();
     expect(screen.queryByTestId("quick-calculator-view")).toBeNull();
   });
 
-  it("should switch to quick calculator when button is clicked", () => {
-    render(<App />);
+  it("should switch to quick calculator when button is clicked", async () => {
+    await renderApp();
 
-    const quickCalcButton = screen.getByText("Quick Calc");
+    const quickCalcButton = screen
+      .getByText("Quick Calc")
+      .closest("button") as HTMLElement;
     fireEvent.click(quickCalcButton);
 
-    expect(screen.getByTestId("quick-calculator-view")).toBeDefined();
+    expect(await screen.findByTestId("quick-calculator-view")).toBeDefined();
     expect(screen.queryByTestId("calculator-view")).toBeNull();
   });
 
-  it("should switch back to cooking calculator", () => {
-    render(<App />);
+  it("should switch back to cooking calculator", async () => {
+    await renderApp();
 
     // Switch to quick calc first
-    const quickCalcButton = screen.getByText("Quick Calc");
+    const quickCalcButton = screen
+      .getByText("Quick Calc")
+      .closest("button") as HTMLElement;
     fireEvent.click(quickCalcButton);
+    await screen.findByTestId("quick-calculator-view");
 
     // Then switch back to cooking calculator
-    const cookingCalcButton = screen.getByText("Cooking Calculator");
+    const cookingCalcButton = screen
+      .getByText("Cooking Calculator")
+      .closest("button") as HTMLElement;
     fireEvent.click(cookingCalcButton);
 
-    expect(screen.getByTestId("calculator-view")).toBeDefined();
+    expect(await screen.findByTestId("calculator-view")).toBeDefined();
     expect(screen.queryByTestId("quick-calculator-view")).toBeNull();
   });
 
-  it("should include language selector", () => {
-    render(<App />);
+  it("should include language selector", async () => {
+    await renderApp();
 
     // Le sélecteur devrait être présent (peut être caché selon la taille d'écran)
     expect(screen.getAllByTestId("language-selector")).toHaveLength(2); // mobile + desktop
   });
 
-  it("should have proper navigation roles and accessibility", () => {
-    render(<App />);
+  it("should have proper navigation roles and accessibility", async () => {
+    await renderApp();
 
     const nav = screen.getByRole("navigation");
     expect(nav).toBeDefined();
     expect(nav.getAttribute("aria-label")).toBe("Navigation principale");
 
-    const cookingButton = screen.getByText("Cooking Calculator");
-    const quickButton = screen.getByText("Quick Calc");
+    const cookingButton = screen
+      .getByText("Cooking Calculator")
+      .closest("button");
+    const quickButton = screen.getByText("Quick Calc").closest("button");
 
     // Initially cooking calculator should be current
-    expect(cookingButton.getAttribute("aria-current")).toBe("page");
-    expect(quickButton.getAttribute("aria-current")).toBeNull();
+    expect(cookingButton?.getAttribute("aria-current")).toBe("page");
+    expect(quickButton?.getAttribute("aria-current")).toBeNull();
   });
 
-  it("should update aria-current when navigation changes", () => {
-    render(<App />);
+  it("should update aria-current when navigation changes", async () => {
+    await renderApp();
 
-    const cookingButton = screen.getByText("Cooking Calculator");
-    const quickButton = screen.getByText("Quick Calc");
+    const cookingButton = screen
+      .getByText("Cooking Calculator")
+      .closest("button");
+    const quickButton = screen.getByText("Quick Calc").closest("button");
 
     // Click quick calc
-    fireEvent.click(quickButton);
+    if (quickButton) fireEvent.click(quickButton);
 
     // Check aria-current updated
-    expect(cookingButton.getAttribute("aria-current")).toBeNull();
-    expect(quickButton.getAttribute("aria-current")).toBe("page");
+    expect(cookingButton?.getAttribute("aria-current")).toBeNull();
+    expect(quickButton?.getAttribute("aria-current")).toBe("page");
   });
 
-  it("should have responsive language selector layout", () => {
-    render(<App />);
+  it("should have responsive language selector layout", async () => {
+    await renderApp();
 
     // Vérifier que le sélecteur de langue apparaît deux fois (mobile + desktop)
     const languageSelectors = screen.getAllByTestId("language-selector");

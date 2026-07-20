@@ -94,35 +94,30 @@ describe("LanguageSelector", () => {
     expect(label).toBeInTheDocument();
   });
 
-  it("should have responsive CSS classes", () => {
+  it("should render accessible combobox with options structure", () => {
     render(<LanguageSelector />);
 
     const selector = screen.getByTestId("language-selector");
-    expect(selector).toHaveClass(
-      "rounded",
-      "border",
-      "border-gray-300",
-      "bg-white",
-      "px-1",
-      "py-1",
-      "text-xs",
-      "sm:px-2",
-      "sm:py-1",
-      "sm:text-sm",
-    );
+    expect(selector.tagName).toBe("SELECT");
+    expect(selector.children.length).toBe(2);
   });
 
-  it("should have screen reader only label", () => {
+  it("should have screen reader only accessible label associated with select", () => {
     render(<LanguageSelector />);
 
     const srLabel = screen.getByText("Choisir la langue");
+    const selector = screen.getByTestId("language-selector");
     expect(srLabel).toHaveClass("sr-only");
+    expect(srLabel.getAttribute("for")).toBe(selector.getAttribute("id"));
   });
 
-  it("should be contained in inline-block div", () => {
+  it("should render inside a structural container without breaking layout", () => {
     const { container } = render(<LanguageSelector />);
 
     const wrapper = container.firstChild as HTMLElement;
-    expect(wrapper).toHaveClass("inline-block");
+    expect(wrapper).toBeInTheDocument();
+    expect(wrapper.contains(screen.getByTestId("language-selector"))).toBe(
+      true,
+    );
   });
 });

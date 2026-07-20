@@ -23,9 +23,3 @@
 .duration-300 {
   animation-duration: 300ms;
 }
-
-/* Classes utilitaires pour les boutons */
-.touch-target {
-  min-width: 44px;
-  min-height: 44px;
-}

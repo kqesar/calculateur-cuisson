@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  getTimerNotificationService,
   TimerNotificationService,
-  timerNotificationService,
   useTimerNotifications,
 } from "./timerNotifications";
 
 // Test only the basic exports and hooks (complex browser API tests are skipped)
 describe("timerNotificationService exports", () => {
   it("should export singleton instance", () => {
-    expect(timerNotificationService).toBeDefined();
-    expect(timerNotificationService).toBeInstanceOf(TimerNotificationService);
+    const service = getTimerNotificationService();
+    expect(service).toBeDefined();
+    expect(service).toBeInstanceOf(TimerNotificationService);
   });
 });
 
@@ -20,9 +21,7 @@ describe("useTimerNotifications hook", () => {
     expect(notifications).toEqual({
       notifyCookingComplete: expect.any(Function),
       notifyCookingWarning: expect.any(Function),
-      playAlarmSound: expect.any(Function),
       playPersistentAlarm: expect.any(Function),
-      playTickSound: expect.any(Function),
       requestPermission: expect.any(Function),
       stopPersistentAlarm: expect.any(Function),
     });

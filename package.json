@@ -29,16 +29,14 @@
     ]
   },
   "dependencies": {
-    "autoprefixer": "^10.5.4",
-    "date-fns": "^4.4.0",
     "i18next": "^26.3.6",
-    "postcss": "^8.5.20",
+    "i18next-resources-to-backend": "^1.2.1",
+    "lucide-react": "^1.25.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.82.0",
     "react-i18next": "^17.0.10",
-    "react-toastify": "^11.1.0",
-    "tailwindcss": "^4.3.3"
+    "sonner": "^2.0.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.4",
@@ -54,7 +52,9 @@
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.1.0",
+    "postcss": "^8.5.20",
     "sort-package-json": "^4.0.0",
+    "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^8.1.5",
     "vite-plugin-compression": "^0.5.1",
