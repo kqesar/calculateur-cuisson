@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"),
+      "@": path.resolve(import.meta.dirname, "src"),
     },
     mainFields: ["module"],
   },
@@ -24,6 +24,7 @@ export default defineConfig({
     },
     environment: "jsdom",
     globals: true,
+    pool: "threads",
     setupFiles: ["src/test-setup.ts"],
   },
 });
