@@ -26,7 +26,7 @@ describe("logger", () => {
   });
 
   it("should log, info, debug, warn and error when DEV is true", () => {
-    vi.stubEnv("DEV", true as any);
+    vi.stubEnv("DEV", true);
 
     logger.log("test log");
     expect(console.log).toHaveBeenCalledWith("test log");
@@ -45,7 +45,7 @@ describe("logger", () => {
   });
 
   it("should not log, info, or debug when DEV is false, but should warn and error", () => {
-    vi.stubEnv("DEV", false as any);
+    vi.stubEnv("DEV", false);
 
     logger.log("test log");
     expect(console.log).not.toHaveBeenCalled();
