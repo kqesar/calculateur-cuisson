@@ -17,4 +17,5 @@ updates:
         update-types:
           - "minor"
           - "patch"
+          - "majour"
     open-pull-requests-limit: 2
