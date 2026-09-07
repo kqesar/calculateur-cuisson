@@ -1,5 +1,5 @@
 # Étape de build
-FROM node:20-alpine AS build-stage
+FROM node:26-alpine AS build-stage
 
 # Installation explicite de pnpm@10 (même version qu'en CI et en local pour la compatibilité lockfile)
 RUN npm install -g pnpm@10
@@ -19,7 +19,7 @@ COPY . .
 RUN pnpm build
 
 # Étape de production
-FROM nginx:1.27-alpine AS production-stage
+FROM nginx:1.31-alpine AS production-stage
 
 # Nettoyage du répertoire par défaut Nginx
 RUN rm -rf /usr/share/nginx/html/*
