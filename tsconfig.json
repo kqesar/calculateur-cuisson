@@ -19,6 +19,10 @@
     /* Linting */
     "strict": true,
     "target": "ES2020",
+    /* vitest's globals (`describe`, `it`, `expect`), enabled by
+       `test.globals` in vitest.config.js. Vitest 5 dropped the `jest.Matchers`
+       global bridge that used to make @types/jest cover them. */
+    "types": ["vitest/globals"],
     "useDefineForClassFields": true
   },
   "exclude": ["node_modules", "dist", "types"],

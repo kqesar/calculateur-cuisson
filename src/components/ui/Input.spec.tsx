@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Input } from "./Input";
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 
 describe("Input Component", () => {
   it("renders the input with default type text", () => {

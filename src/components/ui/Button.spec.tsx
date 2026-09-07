@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import { Button } from "./Button";
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 
 describe("Button Component", () => {
   it("renders the button with children and default role", () => {
