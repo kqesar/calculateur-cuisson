@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { toast } from "sonner";
 import { vi } from "vitest";
 import { showToast, ToastNotification } from "./ToastNotification";
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 
 vi.mock("sonner", () => ({
   Toaster: () => <div data-testid="sonner-toaster">Mocked Toaster</div>,

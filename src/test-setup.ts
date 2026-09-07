@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 import { beforeEach, vi } from "vitest";
 
 // Mock des APIs du navigateur manquantes dans l'environnement de test
