@@ -31,7 +31,7 @@
   "dependencies": {
     "i18next": "^26.4.2",
     "i18next-resources-to-backend": "^1.2.3",
-    "lucide-react": "^1.42.0",
+    "lucide-react": "^1.43.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.87.0",
