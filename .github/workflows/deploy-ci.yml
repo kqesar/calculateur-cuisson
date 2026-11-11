@@ -1,7 +1,7 @@
 name: Check lint, build, tests, deploy on registry and deploy image
 on:
   push:
-    branches: [ master ]
+    branches: [master]
 
 env:
   REGISTRY: ghcr.io
@@ -18,12 +18,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '26.x'
+          node-version: "26.x"
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 10
+          version: 12
 
       - name: Setup pnpm cache
         uses: actions/cache@v6
@@ -47,7 +47,7 @@ jobs:
 
   push-to-registry:
     name: Push to registry the docker image
-    needs: [ build-and-test ]
+    needs: [build-and-test]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -78,7 +78,7 @@ jobs:
   deploy-container:
     name: Deploy and run container on server
     runs-on: ubuntu-latest
-    needs: [ push-to-registry ]
+    needs: [push-to-registry]
     steps:
       - name: Deploy to server via SSH
         uses: appleboy/ssh-action@v1.2.5
