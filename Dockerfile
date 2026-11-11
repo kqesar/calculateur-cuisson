@@ -1,8 +1,8 @@
 # Étape de build
 FROM node:26-alpine AS build-stage
 
-# Installation explicite de pnpm@10 (même version qu'en CI et en local pour la compatibilité lockfile)
-RUN npm install -g pnpm@10
+# Installation explicite de pnpm@12 (même version qu'en CI et en local pour la compatibilité lockfile)
+RUN npm install -g pnpm@12
 
 WORKDIR /usr/src/app
 

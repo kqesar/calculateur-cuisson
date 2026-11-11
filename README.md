@@ -58,7 +58,7 @@ pnpm format       # Formatage du code
 ### Technologies principales
 
 - **React 19+** avec TypeScript pour la robustesse
-- **Vite** pour un build moderne et rapide  
+- **Vite** pour un build moderne et rapide
 - **TailwindCSS** pour le styling responsive
 - **date-fns** pour la gestion intelligente des dates
 - **react-i18next** pour l'internationalisation
