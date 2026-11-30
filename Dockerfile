@@ -21,6 +21,9 @@ RUN pnpm build
 # Étape de production
 FROM nginx:1.31-alpine AS production-stage
 
+# Lie le package ghcr.io à ce dépôt (droits GITHUB_TOKEN, page du package)
+LABEL org.opencontainers.image.source="https://github.com/kqesar/calculateur-cuisson"
+
 # Nettoyage du répertoire par défaut Nginx
 RUN rm -rf /usr/share/nginx/html/*
 
